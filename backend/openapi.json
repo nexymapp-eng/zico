@@ -1,0 +1,1193 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Zeeko API",
+  "version": "1.0",
+  "description": "Every feature of the app. Auth: add Bearer token in production (not enforced in the mock). AI routes are rule-based in the mock; replace with an LLM. Payment routes need Stripe or similar. Voice rooms/video need WebRTC (LiveKit/Daily). Push needs FCM."
+ },
+ "servers": [
+  {
+   "url": "http://localhost:8787"
+  }
+ ],
+ "paths": {
+  "/api/state": {
+   "get": {
+    "summary": "Full user state (client mirror)",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "parameters": []
+   }
+  },
+  "/api/auth/signup": {
+   "post": {
+    "summary": "Create account",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "name": "Osama",
+        "email": "a@b.com",
+        "password": "secret12"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "summary": "Log in",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "email": "a@b.com",
+        "password": "secret12"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/social": {
+   "post": {
+    "summary": "Log in with provider",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "provider": "Google"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/reset": {
+   "post": {
+    "summary": "Send password reset email",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "email": "a@b.com"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "summary": "Log out",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {}
+      }
+     }
+    }
+   }
+  },
+  "/api/profile/update": {
+   "post": {
+    "summary": "Edit profile",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "name": "Osama",
+        "bio": "Hi",
+        "color": "#0f9d94"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/onboarding": {
+   "post": {
+    "summary": "Save onboarding answers",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "goal": "سفر",
+        "lv": "A2",
+        "min": 10,
+        "time": "20:00"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/settings/update": {
+   "post": {
+    "summary": "Change settings",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "key": "sound",
+        "value": false
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/notifications/read": {
+   "post": {
+    "summary": "Mark notification read",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "n1"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/notifications/readAll": {
+   "post": {
+    "summary": "Mark all read",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {}
+      }
+     }
+    }
+   }
+  },
+  "/api/friends/add": {
+   "post": {
+    "summary": "Send friend request",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "Laila"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/friends/accept": {
+   "post": {
+    "summary": "Accept request",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "Hana"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/friends/ignore": {
+   "post": {
+    "summary": "Ignore request",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "Hana"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/friends/remove": {
+   "post": {
+    "summary": "Remove friend",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "Nour"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/friends/cheer": {
+   "post": {
+    "summary": "Cheer a friend (once a day, +2 gems)",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "Mariam"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/users/search": {
+   "get": {
+    "summary": "Search users",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/chats/send": {
+   "post": {
+    "summary": "Send chat message to exchange partner",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "partner": 0,
+        "text": "Hello"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/chats/correct": {
+   "post": {
+    "summary": "Correct a message",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "partner": 0,
+        "index": 1,
+        "text": "I like playing"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/rooms/create": {
+   "post": {
+    "summary": "Create voice room",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "title": "My room",
+        "level": "A2"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/rooms/join": {
+   "post": {
+    "summary": "Join room",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "r0"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/rooms/leave": {
+   "post": {
+    "summary": "Leave room",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {}
+      }
+     }
+    }
+   }
+  },
+  "/api/rooms/raise": {
+   "post": {
+    "summary": "Raise or lower hand",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {}
+      }
+     }
+    }
+   }
+  },
+  "/api/rooms/promote": {
+   "post": {
+    "summary": "Host invites you to speak",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {}
+      }
+     }
+    }
+   }
+  },
+  "/api/moments/post": {
+   "post": {
+    "summary": "Publish a moment",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "text": "I like English"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/moments/like": {
+   "post": {
+    "summary": "Toggle like",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "p1"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/moments/comment": {
+   "post": {
+    "summary": "Comment",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "p1",
+        "text": "Nice!"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/moments/correct": {
+   "post": {
+    "summary": "Suggest correction",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "p1",
+        "text": "I went to the market."
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/moments/delete": {
+   "post": {
+    "summary": "Delete own post",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "p5"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/bookings/create": {
+   "post": {
+    "summary": "Book a tutor lesson",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "tutor": 0,
+        "slot": "7:30 م",
+        "day": "غدًا"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/bookings/cancel": {
+   "post": {
+    "summary": "Cancel booking",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "b0"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/bookings/complete": {
+   "post": {
+    "summary": "Finish lesson (after call)",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "b0"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/bookings/rate": {
+   "post": {
+    "summary": "Rate lesson",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "b0",
+        "rating": 5
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/classes/book": {
+   "post": {
+    "summary": "Book/unbook group class",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "c0"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/classes/remind": {
+   "post": {
+    "summary": "Toggle class reminder",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "c0"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/shop/buy": {
+   "post": {
+    "summary": "Buy item with gems",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "item": "freeze"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/shop/equip": {
+   "post": {
+    "summary": "Equip fox outfit",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "item": "hat"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/payments/gems": {
+   "post": {
+    "summary": "Buy gem pack (needs payment provider in production)",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "pack": 550,
+        "card": "4242424242424242"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/subscription/start": {
+   "post": {
+    "summary": "Start plan trial",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "plan": "plus",
+        "billing": "y",
+        "card": "4242424242424242"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/subscription/cancel": {
+   "post": {
+    "summary": "Cancel plan",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {}
+      }
+     }
+    }
+   }
+  },
+  "/api/achievements/claim": {
+   "post": {
+    "summary": "Claim achievement reward (+10 gems)",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "first"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/library/import": {
+   "post": {
+    "summary": "Import text as reading item",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "title": "My text",
+        "text": "Hello world. This is my text.",
+        "source": "نص"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/library/word": {
+   "post": {
+    "summary": "Set word status (1 new,2 learning,3 known)",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "word": "journey",
+        "status": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/library/delete": {
+   "post": {
+    "summary": "Delete library item",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "l1"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/offline/toggle": {
+   "post": {
+    "summary": "Download/remove offline pack",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "id": "u1"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/courses/progress": {
+   "post": {
+    "summary": "Save lesson progress in course",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "course": 0,
+        "lesson": 1,
+        "score": 3
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tests/result": {
+   "post": {
+    "summary": "Save test-prep result",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "test": "IELTS",
+        "section": "Reading",
+        "score": 70
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sessions/log": {
+   "post": {
+    "summary": "Log speaking session",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "k": "roleplay",
+        "min": 5,
+        "words": 120
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/mfy/generate": {
+   "post": {
+    "summary": "Generate custom lesson (3/day free)",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {}
+      }
+     }
+    }
+   }
+  },
+  "/api/support/contact": {
+   "post": {
+    "summary": "Send message to support",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "subject": "Help",
+        "message": "..."
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/ai/tutor": {
+   "post": {
+    "summary": "Tutor chat reply",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "text": "difference between make and do"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/ai/roleplay": {
+   "post": {
+    "summary": "Role-play turn (bot reply + score)",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "scenario": 0,
+        "step": 0,
+        "text": "I would like a room, please."
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/ai/pronunciation": {
+   "post": {
+    "summary": "Score spoken transcript vs target",
+    "responses": {
+     "200": {
+      "description": "{ok:true,data:...}"
+     },
+     "400": {
+      "description": "{ok:false,error:'message'}"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "example": {
+        "target": "I would like a cup of coffee",
+        "transcript": "I would like a cup of coffee"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

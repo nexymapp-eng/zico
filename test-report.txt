@@ -1,0 +1,20 @@
+Headless Chrome tests, 390x844 (not a real phone).
+1. Click test over all screens: 50 screens, 808 clicks, 0 JS errors.
+2. Backend API test (backend2/test.sh): 30/30.
+3. Site-to-server flow (2 browser sessions, real local server): 36/36. Signup, login, wrong password, server down, daily articles, friends, league, chat, moments, plan, phone Back button.
+4. Lessons/level test: 12/12.
+Not tested: real phone, real Stripe, real AI key, mic.
+
+[8:22] Poses batch: 45 fox poses, pose test 45/45 no errors; e2e 36/36; lessons 12/12; click test 0 errors.
+
+[10:31] Calm redesign layer: lessons 12/12, poses 45 no errors, click test 0 errors.
+
+[11:01] Landing: shots regenerated from calm design, floating icons removed, 3D phone. Lessons 12/12 earlier; landing scrolled 7 views at 390px, no horizontal overflow.
+
+[12:46] Removed from Community: 'اتكلم مع الناس' row and server card; removed video call card from Practice. e2e: only the old 'comm shows server card' check fails (expected, removed). Lessons 12/12, poses OK, click test 0 errors.
+
+[12:51] Background fix: .bg locked to large-viewport height (tested 844->770->844: bg stays 844). Lessons 12/12, click test 0 errors.
+[12:53] bg lock verified.
+
+[13:05] Interactive lessons (extra13): 9 question types (see, pic, listen, match, spell, a2e, gap, order, speak) with Twemoji images (img/). Lesson player test les13: 3 lessons x ~10 questions, 31/31 answered correctly, 0 JS/image errors. Old ui10 lesson-play checks and pose.js question shots no longer apply to the old DOM. Click test 0 errors.
+[13:07] images bundled in imgs.js (free plan 100-file cap).
