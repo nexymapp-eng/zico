@@ -2,3 +2,6 @@ node_modules/
 .env
 data.json
 index.html
+
+# the built site under docs/ is the deployable app, so its entry file is tracked
+!docs/index.html
