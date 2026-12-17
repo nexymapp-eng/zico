@@ -7,7 +7,7 @@
   if (!SL) return;
 
   var state = { id: null, lesson: null, step: 1, heard: false, revealed: false };
-  var STEPS_SHOWN = 3;               /* this item builds steps 1-3; 4-10 arrive in later items */
+  var STEPS_SHOWN = 5;               /* steps 1-5 are built; 6-10 arrive in later items */
 
   function sets() { return window.SENTENCE_SETS || {}; }
   function allLessons() {
@@ -58,6 +58,11 @@
       return true;
     } catch (e) { fin(); return false; }
   }
+
+  /* how long the learner gets to repeat a line: a beat per word, plus a breath */
+  function gapMs(text) { return SL.words(text).length * 550 + 700; }
+  function accentOf(l) { return (l.reference_audio && l.reference_audio.accent) || 'en-US'; }
+  function rateOf(l) { return (l.reference_audio && l.reference_audio.speed) || 1; }
 
   /* ---------- shell ---------- */
   function shell() {
@@ -189,11 +194,119 @@
     next.textContent = 'التالي';
   }
 
+  function stepChunkAudio(l) {
+    var body = el('slxBody');
+    body.innerHTML =
+      '<div class="slx-head"><span class="slx-n">4</span><b>صوت المقاطع</b></div>' +
+      '<p class="slx-say">اسمع كل مقطع لوحده، وبعدين اسمع الجملة كاملة. لو سريع عليك، شغّل البطيء.</p>' +
+      '<div class="slx-card">' +
+        l.chunks.map(function (c, i) {
+          return '<button class="slx-row" data-i="' + i + '">' +
+            '<span class="slx-row-t" dir="ltr">' + esc(c.text) + '</span>' +
+            '<span class="slx-row-a">' + esc(c.ar) + '</span>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' +
+          '</button>';
+        }).join('') +
+        '<div class="slx-center" style="margin-top:14px">' +
+          '<button class="slx-play sm" id="slxFull" aria-label="شغّل الجملة كاملة"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>' +
+          '<div class="slx-small">الجملة كاملة</div>' +
+        '</div>' +
+        '<label class="slx-toggle"><input type="checkbox" id="slxSlow"><span>إيقاع بطيء</span></label>' +
+      '</div>';
+    var next = el('slxNext');
+    next.disabled = true;
+    next.textContent = 'التالي';
+    function rate() { return (el('slxSlow').checked ? 0.65 : 1) * rateOf(l); }
+    function unlock() { next.disabled = false; }
+    Array.prototype.forEach.call(body.querySelectorAll('.slx-row'), function (btn) {
+      btn.onclick = function () {
+        btn.classList.add('on');
+        speak(l.chunks[+btn.dataset.i].text, accentOf(l), rate(), function () { btn.classList.remove('on'); });
+      };
+    });
+    el('slxFull').onclick = function () {
+      var b = el('slxFull');
+      b.classList.add('live');
+      speak(l.target_sentence, accentOf(l), rate(), function () { b.classList.remove('live'); unlock(); });
+    };
+  }
+
+  function stepEcho(l) {
+    var stages = (SL.buildSteps(l)[4] || {}).build_up || [];
+    var body = el('slxBody');
+    body.innerHTML =
+      '<div class="slx-head"><span class="slx-n">5</span><b>التكرار بعد الصوت</b></div>' +
+      '<p class="slx-say">هسمعك جزء، وبعدها بسيب لك وقت تكرره بصوت عالي. الجزء بيكبر في كل مرة.</p>' +
+      '<div class="slx-card">' +
+        stages.map(function (t, i) {
+          return '<div class="slx-stage" data-i="' + i + '"><span class="slx-stage-n">' + (i + 1) + '</span>' +
+            '<span class="slx-stage-t" dir="ltr">' + esc(t) + '</span></div>';
+        }).join('') +
+        '<div class="slx-now" id="slxNow">لسه مبدأتش</div>' +
+        '<div class="slx-center" style="margin-top:12px">' +
+          '<button class="slx-btn or" id="slxStart">ابدأ</button>' +
+          '<button class="slx-btn ghost" id="slxStop" style="display:none">وقف</button>' +
+        '</div>' +
+      '</div>';
+    var next = el('slxNext');
+    next.disabled = true;
+    next.textContent = 'التالي';
+    var token = 0;
+    function setNow(t) { var n = el('slxNow'); if (n) n.textContent = t; }
+    function mark(i) {
+      Array.prototype.forEach.call(body.querySelectorAll('.slx-stage'), function (s, k) {
+        s.classList.toggle('on', k === i);
+        s.classList.toggle('done', k < i);
+      });
+    }
+    function stop() {
+      token++;
+      mark(-1);
+      setNow('وقفت. تقدر تبدأ تاني.');
+      el('slxStart').style.display = '';
+      el('slxStop').style.display = 'none';
+    }
+    function run() {
+      var mine = ++token;
+      el('slxStart').style.display = 'none';
+      el('slxStop').style.display = '';
+      var i = 0;
+      function step() {
+        if (mine !== token) return;
+        if (i >= stages.length) {
+          setNow('خلصت المراحل. كررت كل واحدة؟');
+          mark(stages.length);
+          el('slxStop').style.display = 'none';
+          el('slxStart').style.display = '';
+          el('slxStart').textContent = 'أعد من الأول';
+          next.disabled = false;
+          return;
+        }
+        mark(i);
+        setNow('اسمع المرحلة ' + (i + 1));
+        speak(stages[i], accentOf(l), rateOf(l), function () {
+          if (mine !== token) return;
+          var gap = gapMs(stages[i]), t0 = Date.now();
+          setNow('دورك: كرر');
+          var iv = setInterval(function () {
+            if (mine !== token) { clearInterval(iv); return; }
+            var left = gap - (Date.now() - t0);
+            if (left <= 0) { clearInterval(iv); i++; step(); return; }
+            setNow('دورك: كرر — ' + Math.ceil(left / 1000) + ' ث');
+          }, 200);
+        });
+      }
+      step();
+    }
+    el('slxStart').onclick = run;
+    el('slxStop').onclick = stop;
+  }
+
   function stepLater() {
     var body = el('slxBody');
     body.innerHTML =
       '<div class="slx-head"><span class="slx-n">…</span><b>الخطوات الجاية</b></div>' +
-      '<p class="slx-say">الخطوات من 4 لـ 10 (صوت المقاطع، التكرار، المحاكاة، التسجيل، التنويعات، الموقف، الاستدعاء) بتتضاف في البنود الجاية.</p>' +
+      '<p class="slx-say">الخطوات من 6 لـ 10 (المحاكاة، التسجيل، التنويعات، الموقف، الاستدعاء) بتتضاف في البنود الجاية.</p>' +
       '<div class="slx-card slx-center"><button class="slx-btn ghost" id="slxDone">قفل الدرس</button></div>';
     el('slxDone').onclick = close;
     var next = el('slxNext');
@@ -210,6 +323,8 @@
     if (step === 1) stepListen(l);
     else if (step === 2) stepChunks(l);
     else if (step === 3) stepStructure(l);
+    else if (step === 4) stepChunkAudio(l);
+    else if (step === 5) stepEcho(l);
     else stepLater();
   }
 

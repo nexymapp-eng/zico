@@ -33,3 +33,21 @@
 .slx-rule{margin-top:12px;background:#fff6ec;border:1px dashed rgba(255,138,61,.45);border-radius:12px;padding:10px 12px;line-height:1.9}
 .slx-note{font-size:.86rem;color:#3d5a60;line-height:1.9;border-top:1px solid rgba(18,52,59,.07);padding-top:8px;margin-top:8px}
 @media(max-width:360px){.slx-en{font-size:1.18rem}.slx-play{width:84px;height:84px}}
+
+/* steps 4 and 5: chunk audio and echo */
+.slx-play.sm{width:64px;height:64px}
+.slx-play.sm svg{width:30px;height:30px}
+.slx-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fbfeff;border:1px solid rgba(18,52,59,.08);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-family:inherit;cursor:pointer}
+.slx-row:last-child{margin-bottom:0}
+.slx-row.on{background:#e3f6f2;border-color:rgba(15,157,148,.45)}
+.slx-row-t{flex:1;font-size:1.08rem;font-weight:800;color:#0b7a74}
+.slx-row-a{font-size:.84rem;color:#5b7378}
+.slx-row svg{width:22px;height:22px;fill:#0f9d94;flex:none}
+.slx-toggle{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:14px;font-size:.9rem;color:#3d5a60}
+.slx-toggle input{width:18px;height:18px}
+.slx-stage{display:flex;align-items:center;gap:10px;border:1px solid rgba(18,52,59,.08);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fbfeff;transition:background .15s,border-color .15s}
+.slx-stage.on{background:#e3f6f2;border-color:rgba(15,157,148,.5)}
+.slx-stage.done{opacity:.6}
+.slx-stage-n{width:24px;height:24px;border-radius:8px;background:#d6f3ef;color:#0b7a74;display:grid;place-items:center;font-size:.78rem;font-weight:800;flex:none}
+.slx-stage-t{font-size:1rem;font-weight:700;color:#12343b}
+.slx-now{margin-top:12px;text-align:center;font-size:.92rem;font-weight:800;color:#0b7a74;min-height:1.4em}
