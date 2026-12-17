@@ -7,7 +7,7 @@
   if (!SL) return;
 
   var state = { id: null, lesson: null, step: 1, heard: false, revealed: false };
-  var STEPS_SHOWN = 7;               /* steps 1-7 are built; 8-10 arrive in later items */
+  var STEPS_SHOWN = 10;              /* the whole ten-step flow is built */
 
   function sets() { return window.SENTENCE_SETS || {}; }
   function allLessons() {
@@ -59,6 +59,17 @@
     } catch (e) { fin(); return false; }
   }
 
+  /* the middle of a variation that differs from the target, so step 8 can show the swap */
+  function diffParts(target, variation) {
+    var t = String(target || '').split(/\s+/), v = String(variation || '').split(/\s+/);
+    var p = 0;
+    while (p < t.length && p < v.length && t[p].toLowerCase() === v[p].toLowerCase()) p++;
+    var s = 0;
+    while (s < t.length - p && s < v.length - p &&
+           t[t.length - 1 - s].toLowerCase() === v[v.length - 1 - s].toLowerCase()) s++;
+    return { pre: v.slice(0, p).join(' '), mid: v.slice(p, v.length - s).join(' '), suf: v.slice(v.length - s).join(' ') };
+  }
+
   /* how long the learner gets to repeat a line: a beat per word, plus a breath */
   function gapMs(text) { return SL.words(text).length * 550 + 700; }
   function accentOf(l) { return (l.reference_audio && l.reference_audio.accent) || 'en-US'; }
@@ -89,7 +100,7 @@
     el('slxNext').onclick = function () {
       if (el('slxNext').disabled) return;
       if (state.step < STEPS_SHOWN) render(state.step + 1);
-      else render(STEPS_SHOWN + 1);   /* the "later steps" note */
+      else close();                   /* step 10 is the end of the lesson */
     };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     return d;
@@ -424,6 +435,103 @@
     };
   }
 
+  function stepVariations(l) {
+    var body = el('slxBody');
+    var vars = l.variations || [];
+    body.innerHTML =
+      '<div class="slx-head"><span class="slx-n">8</span><b>التنويعات</b></div>' +
+      '<p class="slx-say">نفس التركيب وحاجة واحدة بتتغير (' + esc(l.variation_slot) + '). دي مش جمل جديدة تحفظها، دي تدريب على النمط.</p>' +
+      '<div class="slx-card">' +
+        '<div class="slx-var-target" dir="ltr">' + esc(l.target_sentence) + '</div>' +
+      '</div>' +
+      vars.map(function (v, i) {
+        var d = diffParts(l.target_sentence, v.text);
+        return '<div class="slx-card slx-var">' +
+          '<div class="slx-var-en" dir="ltr">' + esc(d.pre) + ' <b class="slx-swap">' + esc(d.mid) + '</b> ' + esc(d.suf) + '</div>' +
+          '<div class="slx-small">' + esc(v.ar || '') + '</div>' +
+          '<button class="slx-row" data-i="' + i + '" style="margin-top:10px">' +
+            '<span class="slx-row-t">اسمعها</span>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' +
+          '</button>' +
+        '</div>';
+      }).join('') +
+      '<div class="slx-center"><button class="slx-btn or" id="slxSaid">قلت التنويعات بصوت عالي</button></div>';
+    var next = el('slxNext');
+    next.disabled = true;
+    next.textContent = 'التالي';
+    Array.prototype.forEach.call(body.querySelectorAll('.slx-var .slx-row'), function (b) {
+      b.onclick = function () {
+        var v = vars[+b.dataset.i];
+        b.classList.add('on');
+        speak(v.text, accentOf(l), rateOf(l), function () { b.classList.remove('on'); });
+      };
+    });
+    el('slxSaid').onclick = function () {
+      next.disabled = false;
+      el('slxSaid').disabled = true;
+      el('slxSaid').textContent = 'تمام، كمّل';
+    };
+  }
+
+  function stepDialogue(l) {
+    var body = el('slxBody');
+    var situation = (l.practice_dialogue || {}).situation_ar || '';
+    var hasTeacher = !!window.ZICO_TEACHER_URL;
+    body.innerHTML =
+      '<div class="slx-head"><span class="slx-n">9</span><b>استخدامها في موقف</b></div>' +
+      '<p class="slx-say">' + esc(situation) + '</p>' +
+      '<div class="slx-card">' +
+        '<b class="slx-small">ردّك بالإنجليزي</b>' +
+        '<textarea class="slx-input" id="slxAnswer" rows="3" dir="ltr" placeholder="' + esc(l.target_sentence) + '"></textarea>' +
+        (hasTeacher ? '' : '<div class="slx-note" id="slxSoon">الخطوة دي بتستخدم المدرّس الذكي، وجاية في بند لاحق. اكتب ردّك وكمّل.</div>') +
+      '</div>';
+    var next = el('slxNext');
+    next.disabled = true;
+    next.textContent = 'التالي';
+    el('slxAnswer').oninput = function () {
+      next.disabled = el('slxAnswer').value.trim().length === 0;
+    };
+  }
+
+  function stepRecall(l) {
+    var body = el('slxBody');
+    body.innerHTML =
+      '<div class="slx-head"><span class="slx-n">10</span><b>الاستدعاء من الذاكرة</b></div>' +
+      '<p class="slx-say">' + esc(l.recall_test) + '</p>' +
+      '<div class="slx-card">' +
+        '<textarea class="slx-input" id="slxRecall" rows="3" dir="ltr" placeholder="اكتب الجملة هنا"></textarea>' +
+        '<div class="slx-center" style="margin-top:12px"><button class="slx-btn or" id="slxCheck">صحّح</button></div>' +
+      '</div>' +
+      '<div id="slxVerdict"></div>';
+    var next = el('slxNext');
+    next.disabled = true;
+    next.textContent = 'خلصت الدرس';
+    el('slxCheck').onclick = function () {
+      var val = el('slxRecall').value;
+      if (!val.trim()) return;
+      var r = SL.checkRecall(l, val);
+      var box = el('slxVerdict');
+      var head = r.result === 'exact' ? 'زي الجملة بالظبط.'
+        : r.result === 'close' ? 'قريب. كل المعنى موجود، في كلمة زيادة أو ترتيب مختلف شوية.'
+        : 'ناقص حاجة.';
+      var miss = r.missing_chunks.length
+        ? '<div class="slx-miss"><b>المقاطع الناقصة:</b>' +
+          r.missing_chunks.map(function (c) { return '<span class="slx-chip" dir="ltr">' + esc(c) + '</span>'; }).join(' ') + '</div>'
+        : '';
+      /* a word already named inside a missing chunk is not repeated as a loose word */
+      var inChunks = {};
+      r.missing_chunks.forEach(function (c) { SL.words(c).forEach(function (w) { inChunks[w] = 1; }); });
+      var loose = r.missing_words.filter(function (w) { return !inChunks[w]; });
+      var words = loose.length
+        ? '<div class="slx-small">كلمات مش موجودة: <span dir="ltr">' + esc(loose.join(' ')) + '</span></div>'
+        : '';
+      var target = r.result === 'exact' ? '' :
+        '<div class="slx-small">الجملة الأصلية: <span dir="ltr">' + esc(l.target_sentence) + '</span></div>';
+      box.innerHTML = '<div class="slx-card"><b>' + head + '</b>' + miss + words + target + '</div>';
+      next.disabled = false;
+    };
+  }
+
   function stepLater() {
     var body = el('slxBody');
     body.innerHTML =
@@ -449,6 +557,9 @@
     else if (step === 5) stepEcho(l);
     else if (step === 6) stepShadow(l);
     else if (step === 7) stepRecord(l);
+    else if (step === 8) stepVariations(l);
+    else if (step === 9) stepDialogue(l);
+    else if (step === 10) stepRecall(l);
     else stepLater();
   }
 
