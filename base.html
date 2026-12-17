@@ -777,6 +777,8 @@ document.addEventListener("click",e=>{const w=e.target.closest(".w");if(w)showWo
 landing();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(store.get("started",0)&&location.hash==="#app")enter();
+/* sentence-lesson debug entry only: ?sl=A1-U01-L01 opens the lesson screen. Nothing on the path links here yet. */
+(function(){var m=/[?&]sl=([A-Za-z0-9-]+)/.exec(location.search);if(m&&window.SentenceLesson)window.SentenceLesson.open(m[1]);})();
 
 </script>
 </body></html>
