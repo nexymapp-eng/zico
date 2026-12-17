@@ -7,7 +7,7 @@
   if (!SL) return;
 
   var state = { id: null, lesson: null, step: 1, heard: false, revealed: false };
-  var STEPS_SHOWN = 5;               /* steps 1-5 are built; 6-10 arrive in later items */
+  var STEPS_SHOWN = 7;               /* steps 1-7 are built; 8-10 arrive in later items */
 
   function sets() { return window.SENTENCE_SETS || {}; }
   function allLessons() {
@@ -302,11 +302,133 @@
     el('slxStop').onclick = stop;
   }
 
+  function stepShadow(l) {
+    var body = el('slxBody');
+    body.innerHTML =
+      '<div class="slx-head"><span class="slx-n">6</span><b>المحاكاة المتزامنة</b></div>' +
+      '<p class="slx-say">هتشغّل الجملة وتتكلم معاها. الأول مع الصوت، وبعدين بعده بكلمة.</p>' +
+      '<div class="slx-card">' +
+        '<div class="slx-modes" role="group" aria-label="طريقة المحاكاة">' +
+          '<button class="slx-mode on" data-m="together">مع الصوت</button>' +
+          '<button class="slx-mode" data-m="behind">بعده بكلمة</button>' +
+        '</div>' +
+        '<div class="slx-count" id="slxCountdown"></div>' +
+        '<div class="slx-shadow-text" id="slxShadowText" dir="ltr" hidden></div>' +
+        '<div class="slx-now" id="slxNow2">اختار الطريقة وبعدين ابدأ.</div>' +
+        '<div class="slx-center" style="margin-top:12px"><button class="slx-btn or" id="slxShadowGo">ابدأ</button></div>' +
+      '</div>';
+    var next = el('slxNext');
+    next.disabled = true;
+    next.textContent = 'التالي';
+    var mode = 'together', token = 0;
+    Array.prototype.forEach.call(body.querySelectorAll('.slx-mode'), function (b) {
+      b.onclick = function () {
+        mode = b.dataset.m;
+        Array.prototype.forEach.call(body.querySelectorAll('.slx-mode'), function (x) { x.classList.toggle('on', x === b); });
+      };
+    });
+    function setNow(t) { el('slxNow2').textContent = t; }
+    el('slxShadowGo').onclick = function () {
+      var mine = ++token;
+      var cd = el('slxCountdown');
+      var n = 3;
+      el('slxShadowGo').disabled = true;
+      el('slxShadowText').hidden = (mode !== 'behind');
+      el('slxShadowText').textContent = l.target_sentence;
+      cd.textContent = n;
+      var iv = setInterval(function () {
+        if (mine !== token) { clearInterval(iv); return; }
+        n--;
+        if (n > 0) { cd.textContent = n; return; }
+        clearInterval(iv);
+        cd.textContent = '';
+        setNow(mode === 'together' ? 'اتكلم معاه دلوقتي' : 'استنى كلمة وامشي وراه');
+        speak(l.target_sentence, accentOf(l), rateOf(l), function () {
+          if (mine !== token) return;
+          setNow('خلصت. تقدر تعيدها.');
+          el('slxShadowGo').disabled = false;
+          el('slxShadowGo').textContent = 'أعد';
+          next.disabled = false;
+        });
+      }, 800);
+    };
+  }
+
+  function stepRecord(l) {
+    var body = el('slxBody');
+    body.innerHTML =
+      '<div class="slx-head"><span class="slx-n">7</span><b>التسجيل والمقارنة</b></div>' +
+      '<p class="slx-say">سجّل الجملة، وبعدين اسمع تسجيلك جانب الصوت المرجعي. إحنا بنقارن بالسمع، مش بنقيس نسبة.</p>' +
+      '<div class="slx-card slx-center">' +
+        '<div class="slx-en" dir="ltr">' + esc(l.target_sentence) + '</div>' +
+        '<button class="slx-mic" id="slxMic" aria-label="سجّل">' +
+          '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg>' +
+        '</button>' +
+        '<div class="slx-small" id="slxRecState">دوس على المايك وسجّل الجملة.</div>' +
+      '</div>' +
+      '<div class="slx-card" id="slxCompare" hidden>' +
+        '<b class="slx-small">قارن بنفسك</b>' +
+        '<div class="slx-cmp">' +
+          '<button class="slx-btn ghost" id="slxPlayMe">تسجيلي</button>' +
+          '<button class="slx-btn ghost" id="slxPlayRef">الصوت المرجعي</button>' +
+        '</div>' +
+        '<div class="slx-small">اسمع الاتنين ورا بعض. التسجيل بيقعد على جهازك، مفيش حاجة بتترفع.</div>' +
+      '</div>' +
+      '<div class="slx-card" id="slxNoMic" hidden>' +
+        '<div class="slx-small">مقدرناش نوصل للمايك. اسمع المرجع وقارن بنفسك، أو كمّل من غير تسجيل.</div>' +
+        '<div class="slx-center" style="margin-top:10px"><button class="slx-btn ghost" id="slxSkipRec">كمّل من غير تسجيل</button></div>' +
+      '</div>';
+    var next = el('slxNext');
+    next.disabled = true;
+    next.textContent = 'التالي';
+    var rec = { mr: null, stream: null, chunks: [], url: null, running: false };
+    function state(t) { el('slxRecState').textContent = t; }
+    function unlock() { next.disabled = false; }
+    function noMic(msg) {
+      el('slxNoMic').hidden = false;
+      state(msg || 'مقدرناش نوصل للمايك.');
+      el('slxSkipRec').onclick = function () { unlock(); state('كمّلت من غير تسجيل.'); };
+      el('slxPlayRef').onclick = null;
+    }
+    el('slxPlayRef').onclick = function () { speak(l.target_sentence, accentOf(l), rateOf(l)); };
+    el('slxPlayMe').onclick = function () { if (rec.url) { try { new Audio(rec.url).play(); } catch (e) {} } };
+    el('slxMic').onclick = function () {
+      if (!rec.running) {
+        if (!navigator.mediaDevices || !window.MediaRecorder) { noMic('التسجيل مش متاح في المتصفح ده.'); return; }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          rec.stream = stream; rec.chunks = [];
+          rec.mr = new MediaRecorder(stream);
+          rec.mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
+          rec.mr.onstop = function () {
+            try {
+              var blob = new Blob(rec.chunks, { type: rec.chunks[0] ? rec.chunks[0].type : 'audio/webm' });
+              if (rec.url) URL.revokeObjectURL(rec.url);
+              rec.url = URL.createObjectURL(blob);
+            } catch (e) {}
+            (rec.stream.getTracks() || []).forEach(function (t) { t.stop(); });
+            rec.stream = null; rec.running = false;
+            el('slxMic').classList.remove('live');
+            el('slxCompare').hidden = false;
+            state('سجلت. اسمع تسجيلك وبعدين المرجع.');
+            unlock();
+          };
+          rec.mr.start(); rec.running = true;
+          el('slxMic').classList.add('live');
+          state('بسجّل... دوس تاني لما تخلص.');
+        }).catch(function () {
+          noMic('المايك مرفوض أو مش متاح. من الإعدادات تقدر تسمح بالمايك، أو كمّل من غير تسجيل.');
+        });
+      } else {
+        try { rec.mr.stop(); } catch (e) {}
+      }
+    };
+  }
+
   function stepLater() {
     var body = el('slxBody');
     body.innerHTML =
       '<div class="slx-head"><span class="slx-n">…</span><b>الخطوات الجاية</b></div>' +
-      '<p class="slx-say">الخطوات من 6 لـ 10 (المحاكاة، التسجيل، التنويعات، الموقف، الاستدعاء) بتتضاف في البنود الجاية.</p>' +
+      '<p class="slx-say">الخطوات من 8 لـ 10 (التنويعات، الموقف، الاستدعاء) بتتضاف في البنود الجاية.</p>' +
       '<div class="slx-card slx-center"><button class="slx-btn ghost" id="slxDone">قفل الدرس</button></div>';
     el('slxDone').onclick = close;
     var next = el('slxNext');
@@ -325,6 +447,8 @@
     else if (step === 3) stepStructure(l);
     else if (step === 4) stepChunkAudio(l);
     else if (step === 5) stepEcho(l);
+    else if (step === 6) stepShadow(l);
+    else if (step === 7) stepRecord(l);
     else stepLater();
   }
 
@@ -339,6 +463,7 @@
   }
   function close() {
     try { speechSynthesis.cancel(); } catch (e) {}
+    try { if (window.__slxRec && window.__slxRec.mr && window.__slxRec.mr.state === 'recording') window.__slxRec.mr.stop(); } catch (e) {}
     var d = el('slx');
     if (d) d.classList.remove('open');
   }
