@@ -1,0 +1,35 @@
+/* sentence lesson screen, steps 1-3 (issue #9) */
+.slx{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;background:linear-gradient(180deg,#f4fffd,#fff6e8 45%,#fff1e2);color:#12343b}
+.slx.open{display:flex}
+.slx-top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.slx-x{width:38px;height:38px;border-radius:12px;border:1px solid rgba(18,52,59,.12);background:#fff;font-size:1.3rem;line-height:1;color:#5b7378;cursor:pointer}
+.slx-dots{flex:1;display:flex;gap:6px;justify-content:center}
+.slx-dots i{width:18px;height:6px;border-radius:99px;background:rgba(18,52,59,.14)}
+.slx-dots i.on{background:#0f9d94}
+.slx-dots i.done{background:rgba(15,157,148,.45)}
+.slx-count{font-size:.78rem;color:#5b7378;min-width:92px;text-align:left}
+.slx-body{flex:1;overflow-y:auto;padding:6px 16px 18px}
+.slx-foot{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.86);border-top:1px solid rgba(18,52,59,.08)}
+.slx-btn{flex:1;padding:14px 16px;border-radius:14px;border:0;font-family:inherit;font-size:1rem;font-weight:800;cursor:pointer}
+.slx-btn.or{background:#ff8a3d;color:#fff}
+.slx-btn.ghost{background:#fff;color:#0b7a74;border:1px solid rgba(18,52,59,.12)}
+.slx-btn:disabled{opacity:.45;cursor:default}
+.slx-head{display:flex;align-items:center;gap:10px;margin:10px 0 6px;font-size:1.12rem}
+.slx-n{width:30px;height:30px;border-radius:10px;background:#d6f3ef;color:#0b7a74;display:grid;place-items:center;font-weight:800}
+.slx-say{margin:6px 0 14px;color:#3d5a60;line-height:1.8}
+.slx-card{background:#fff;border:1px solid rgba(18,52,59,.08);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 10px 26px rgba(15,100,96,.07)}
+.slx-center{text-align:center}
+.slx-play{width:96px;height:96px;border-radius:50%;border:0;background:#0f9d94;color:#fff;display:inline-grid;place-items:center;cursor:pointer;box-shadow:0 12px 24px rgba(15,157,148,.28)}
+.slx-play svg{width:44px;height:44px;fill:currentColor}
+.slx-play.live{background:#0b7a74;transform:scale(.97)}
+.slx-small{font-size:.82rem;color:#5b7378;margin-top:10px;line-height:1.7}
+.slx-en{font-size:1.34rem;font-weight:800;line-height:1.5;color:#0b7a74}
+.slx-ar{font-size:1.02rem;margin-top:8px;color:#12343b}
+.slx-hidden{display:none}
+.slx-chunk{border:1px solid rgba(18,52,59,.08);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fbfeff}
+.slx-chunk:last-child{margin-bottom:0}
+.slx-chunk-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.slx-role{font-size:.72rem;font-weight:800;color:#0b7a74;background:#d6f3ef;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.slx-rule{margin-top:12px;background:#fff6ec;border:1px dashed rgba(255,138,61,.45);border-radius:12px;padding:10px 12px;line-height:1.9}
+.slx-note{font-size:.86rem;color:#3d5a60;line-height:1.9;border-top:1px solid rgba(18,52,59,.07);padding-top:8px;margin-top:8px}
+@media(max-width:360px){.slx-en{font-size:1.18rem}.slx-play{width:84px;height:84px}}
