@@ -513,7 +513,7 @@
       '<div class="slx-card">' +
         '<b class="slx-small">ردّك بالإنجليزي</b>' +
         '<textarea class="slx-input" id="slxAnswer" rows="3" dir="ltr" placeholder="' + esc(l.target_sentence) + '"></textarea>' +
-        (hasTeacher ? '' : '<div class="slx-note" id="slxSoon">الخطوة دي بتستخدم المدرّس الذكي، وجاية في بند لاحق. اكتب ردّك وكمّل.</div>') +
+        (hasTeacher ? '<div class="slx-center" style="margin-top:10px"><button class="slx-btn ghost" id="slxAsk">ابعت للمدرّس</button></div><div id="slxReply"></div>' : '<div class="slx-note" id="slxSoon">الخطوة دي بتستخدم المدرّس الذكي، وجاية في بند لاحق. اكتب ردّك وكمّل.</div>') +
       '</div>';
     var next = el('slxNext');
     next.disabled = true;
@@ -523,6 +523,33 @@
       next.disabled = !has;
       if (has && state.dims) state.dims.transfer = 1;
     };
+    if (hasTeacher) {
+      var hist = [];
+      el('slxAsk').onclick = function () {
+        var text = el('slxAnswer').value.trim();
+        if (!text) return;
+        var box = el('slxReply');
+        box.innerHTML = '<div class="slx-small">بيبعت للمدرّس...</div>';
+        fetch(window.ZICO_TEACHER_URL, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target: l.target_sentence, situation: situation, level: l.level || '', session: l.id, message: text, history: hist })
+        }).then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
+        }).then(function (res) {
+          var reply = (res.j && res.j.data && res.j.data.reply) || '';
+          if (!res.ok || !reply) {
+            box.innerHTML = '<div class="slx-note">' + esc((res.j && res.j.error) || 'المدرّس مش متاح دلوقتي.') + '</div>';
+            return;
+          }
+          hist.push({ role: 'user', text: text }); hist.push({ role: 'teacher', text: reply });
+          box.innerHTML = '<div class="slx-card"><div class="slx-small">المدرّس</div><div class="slx-ar" dir="auto">' + esc(reply) + '</div></div>';
+          next.disabled = false;
+          if (state.dims) state.dims.transfer = 1;
+        }).catch(function () {
+          box.innerHTML = '<div class="slx-note">مش قادر أوصل للمدرّس دلوقتي. تقدر تكمّل الدرس عادي.</div>';
+        });
+      };
+    }
   }
 
   function stepRecall(l) {

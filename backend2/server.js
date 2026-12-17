@@ -24,7 +24,7 @@ const chk=(pw,h)=>{const [s]=h.split(":");const a=Buffer.from(hash(pw,s)),b=Buff
 const pub=u=>({id:u.id,name:u.name,handle:u.handle,xp:u.xp,streak:u.streak,level:u.level,plan:plan(u)});
 const plan=u=>u.plan&&u.plan.until>Date.now()?u.plan.id:"free";
 const token=u=>sign({uid:u.id,exp:Date.now()+30*864e5});
-const rate={};setInterval(()=>{const t=Date.now();for(const k in rate){rate[k]=rate[k].filter(x=>t-x<36e5);if(!rate[k].length)delete rate[k]}},6e5).unref();
+const rate={},teacherUse={};setInterval(()=>{const t=Date.now();for(const k in rate){rate[k]=rate[k].filter(x=>t-x<36e5);if(!rate[k].length)delete rate[k]}},6e5).unref();
 const limit=(k,n,ms)=>{const t=Date.now();rate[k]=(rate[k]||[]).filter(x=>t-x<ms);if(rate[k].length>=n)err(429,"طلبات كتير، استنى شوية");rate[k].push(t)};
 function usage(u,k){const d=day();u.use=u.use&&u.use.day===d?u.use:{day:d,ai:0,gen:0};return u.use}
 function need(u,k){const us=usage(u),lim=LIMITS[plan(u)][k];if(us[k]>=lim)err(402,"وصلت الحد اليومي. الخطة البرو بتشيله.");us[k]++;save()}
@@ -84,6 +84,20 @@ const R={
  const f=new URLSearchParams({mode:"subscription","line_items[0][price]":p.id,"line_items[0][quantity]":"1",client_reference_id:u.id,customer_email:u.email,success_url:(E.PUBLIC_URL||"http://localhost")+"/?paid=1",cancel_url:(E.PUBLIC_URL||"http://localhost")+"/?paid=0","subscription_data[trial_period_days]":"7"});
  const r=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{Authorization:"Bearer "+E.STRIPE_SECRET_KEY,"Content-Type":"application/x-www-form-urlencoded"},body:f});const j=await r.json();if(!r.ok)err(502,j.error&&j.error.message||"Stripe error");return{mode:"stripe",url:j.url}},
 "POST /plan/dev-grant":(c,b)=>{const u=need_u(c);if(E.ALLOW_DEV_GRANT!=="1")err(403,"disabled");u.plan={id:"pro",until:Date.now()+30*864e5};save();return pub(u)},
+"POST /teacher":async(c,b)=>{
+ const T=require("./teacher.js");
+ if(!E.GEMINI_API_KEY){const r=T.keyMissing();err(r.status,r.body.message)}
+ const who=c.uid||ip(c),session=String(b.session||"").slice(0,60);
+ const caps={day:+E.TEACHER_DAY_CAP||T.CAPS.day,week:+E.TEACHER_WEEK_CAP||T.CAPS.week,session:+E.TEACHER_SESSION_CAP||T.CAPS.session};
+ const k="teacher:"+who;teacherUse[k]=teacherUse[k]||T.blankUsage();
+ const a=T.allow(teacherUse[k],Date.now(),session,caps);
+ if(!a.ok){const r=T.limitReached(a.reason,caps);err(r.status,r.body.message)}
+ const p=T.buildPrompt({target:b.target,situation:b.situation,level:b.level,history:b.history,message:b.message});
+ let reply="";
+ try{reply=await T.callGemini({key:E.GEMINI_API_KEY,model:E.GEMINI_MODEL,system:p.system,user:p.user})}
+ catch(e){if(e.status===429)err(429,"المدرّس مشغول دلوقتي، جرب بعد شوية");err(502,"المدرّس مش متاح دلوقتي، جرب تاني")}
+ teacherUse[k]=T.consume(teacherUse[k],Date.now(),session);
+ return{reply:reply,session:session}},
 "POST /webhooks/stripe":(c)=>{if(!E.STRIPE_WEBHOOK_SECRET)err(503,"webhook secret not set");const sig=String(c.headers["stripe-signature"]||"");const p=Object.fromEntries(sig.split(",").map(x=>x.split("=")));const exp=crypto.createHmac("sha256",E.STRIPE_WEBHOOK_SECRET).update(p.t+"."+c.raw).digest("hex");
  if(!p.v1||p.v1.length!==exp.length||!crypto.timingSafeEqual(Buffer.from(p.v1),Buffer.from(exp)))err(400,"bad signature");if(Math.abs(Date.now()/1e3-+p.t)>300)err(400,"stale");
  const ev=JSON.parse(c.raw);if(db.events[ev.id])return{dup:true};db.events[ev.id]=1;const o=ev.data.object;
