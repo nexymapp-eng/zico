@@ -64,3 +64,12 @@
 @keyframes slxpulse{0%,100%{box-shadow:0 0 0 0 rgba(216,64,78,.45)}50%{box-shadow:0 0 0 14px rgba(216,64,78,0)}}
 .slx-cmp{display:flex;gap:10px;margin:10px 0}
 .slx-cmp .slx-btn{font-size:.92rem}
+
+/* steps 8 to 10: variations, the situation, recall */
+.slx-var-target{font-size:1.06rem;font-weight:700;color:#5b7378}
+.slx-var-en{font-size:1.16rem;font-weight:800;color:#0b7a74;line-height:1.6}
+.slx-swap{background:#fff0e2;border-bottom:2px solid #ff8a3d;padding:0 4px;border-radius:4px}
+.slx-input{width:100%;margin-top:8px;padding:12px 14px;border-radius:12px;border:1px solid rgba(18,52,59,.16);font-family:inherit;font-size:1rem;line-height:1.6;resize:vertical;background:#fbfeff;color:#12343b}
+.slx-input:focus{outline:2px solid rgba(15,157,148,.35);border-color:#0f9d94}
+.slx-miss{margin-top:10px;font-size:.92rem;line-height:2}
+.slx-chip{display:inline-block;background:#fff6ec;border:1px dashed rgba(255,138,61,.5);border-radius:8px;padding:1px 8px;margin-inline-start:6px;font-weight:700;color:#8a5a2a}
