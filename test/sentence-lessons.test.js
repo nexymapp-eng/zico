@@ -234,6 +234,23 @@ test('checkRecall never returns a percentage or a score', function () {
   ok(['exact', 'close', 'different'].indexOf(r.result) >= 0);
 });
 
+/* ---------- the sample content passes the same validator ---------- */
+var fs = require('fs'), path = require('path');
+['a1', 'a2'].forEach(function (f) {
+  var file = path.join(__dirname, '..', 'lessons', 'sentences', f + '.json');
+  if (!fs.existsSync(file)) return;
+  test('sample set ' + f + '.json validates', function () {
+    var set = JSON.parse(fs.readFileSync(file, 'utf8'));
+    var r = M.validateSet(set);
+    eq(r.errors, [], 'errors in ' + f + '.json');
+    eq(set.review_status.indexOf('needs teacher review') >= 0, true, 'review_status must ask for teacher review');
+  });
+  test('sample set ' + f + '.json keeps every audio file empty for now', function () {
+    var set = JSON.parse(fs.readFileSync(file, 'utf8'));
+    set.lessons.forEach(function (l) { eq(l.reference_audio.file, null, l.id + ' should have no audio file yet'); });
+  });
+});
+
 /* ---------- report ---------- */
 console.log(lines.join('\n'));
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
