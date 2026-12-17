@@ -6,7 +6,7 @@ import json,glob
 SETS={}
 for _f in sorted(glob.glob('lessons/sentences/*.json')):
     _d=json.load(open(_f,encoding='utf-8'));SETS[_d['level']]=_d
-x='window.SENTENCE_SETS='+json.dumps(SETS,ensure_ascii=False)+';\n'+''.join(open(f).read() for f in ['sentence-lessons.js','extra14.js','extra3.js','extra4.js','extra5.js','extra6.js','extra7.js','extra8.js','extra9.js','extra10.js','extra11.js','extra12.js','extra13.js'])
+x='window.SENTENCE_SETS='+json.dumps(SETS,ensure_ascii=False)+';\n'+''.join(open(f).read() for f in ['sentence-lessons.js','review.js','extra14.js','extra3.js','extra4.js','extra5.js','extra6.js','extra7.js','extra8.js','extra9.js','extra10.js','extra11.js','extra12.js','extra13.js'])
 b=b.replace('hearts=3,mist=0','hearts=3+(+store.get("extraHeart",0)),mist=0').replace('<script>\nconst','<script src="core.js"></script>\n<script src="imgs.js"></script>\n<script>\nconst',1)
 b=b.replace('</style>','</style><style>'+open('extra14.css').read()+open('extra7.css').read()+open('extra8.css').read()+open('extra10.css').read()+open('extra12.css').read()+open('extra13.css').read()+'</style>',1).replace('maximum-scale=1,','').replace('viewport-fit=cover','viewport-fit=cover,maximum-scale=1')
 open('index.html','w').write(b.replace(m,x+'\n'+m))
