@@ -1,0 +1,188 @@
+{
+ "level": "A2",
+ "review_status": "draft: needs teacher review",
+ "lessons": [
+  {
+   "id": "A2-U01-L01",
+   "target_sentence": "Sorry, could you say that again, please?",
+   "meaning_ar": "معلش، ممكن تقول تاني؟",
+   "context": "في مكان فيه صوت، ومحدش سمع اللي اتقال.",
+   "chunks": [
+    {
+     "text": "Sorry",
+     "ar": "معلش",
+     "role": "افتتاحية مهذّبة"
+    },
+    {
+     "text": "could you say",
+     "ar": "ممكن تقول",
+     "role": "الطلب"
+    },
+    {
+     "text": "that again",
+     "ar": "ده تاني",
+     "role": "إعادة الكلام"
+    },
+    {
+     "text": "please",
+     "ar": "لو سمحت",
+     "role": "تأدّب"
+    }
+   ],
+   "structure_note": "Could you + الفعل + again: طلب مهذّب إن اللي قدامك يعيد اللي قاله.",
+   "reference_audio": {
+    "accent": "en-US",
+    "speed": 1,
+    "file": null
+   },
+   "pronunciation_notes": [
+    "could you بتطلع زي كلمة واحدة: كودچو"
+   ],
+   "variation_slot": "say that",
+   "variations": [
+    {
+     "text": "Sorry, could you repeat that, please?",
+     "ar": "معلش، ممكن تعيد ده؟"
+    },
+    {
+     "text": "Sorry, could you say that more slowly, please?",
+     "ar": "معلش، ممكن تقولها أبطأ؟"
+    },
+    {
+     "text": "Sorry, could you say that again?",
+     "ar": "معلش، ممكن تقول تاني؟ (من غير please)"
+    }
+   ],
+   "practice_dialogue": {
+    "situation_ar": "في مكالمة والخط مش واضح، ومحتاج اللي قدامك يعيد."
+   },
+   "recall_test": "اكتب الطلب اللي بتقوله لما متسمعش اللي اتقال.",
+   "progress": {
+    "listening": 0,
+    "meaning": 0,
+    "imitation": 0,
+    "production": 0,
+    "transfer": 0,
+    "retention": 0
+   }
+  },
+  {
+   "id": "A2-U01-L02",
+   "target_sentence": "How long does it take to get there?",
+   "meaning_ar": "بتاخد وقت قد إيه للوصول هناك؟",
+   "context": "بتسأل عن مدة الطريق لمكان عايز تروحه.",
+   "chunks": [
+    {
+     "text": "How long",
+     "ar": "قد إيه",
+     "role": "السؤال عن المدة"
+    },
+    {
+     "text": "does it take",
+     "ar": "بتاخد وقت",
+     "role": "الفعل"
+    },
+    {
+     "text": "to get there",
+     "ar": "للوصول هناك",
+     "role": "الهدف"
+    }
+   ],
+   "structure_note": "How long does it take + to + الفعل: سؤال عن المدة اللي بياخدها حاجة.",
+   "reference_audio": {
+    "accent": "en-US",
+    "speed": 1,
+    "file": null
+   },
+   "pronunciation_notes": [
+    "does it take بتتقال متصلة: دزيتيك"
+   ],
+   "variation_slot": "to get there",
+   "variations": [
+    {
+     "text": "How long does it take to walk there?",
+     "ar": "بتاخد وقت قد إيه للوصول هناك مشي؟"
+    },
+    {
+     "text": "How long does it take to get to work?",
+     "ar": "بتاخد وقت قد إيه للوصول للشغل؟"
+    },
+    {
+     "text": "How long does the bus take?",
+     "ar": "الأتوبيس بياخد وقت قد إيه؟"
+    }
+   ],
+   "practice_dialogue": {
+    "situation_ar": "حد قالك المكان بعيد، وعايز تعرف هياخد وقت قد إيه."
+   },
+   "recall_test": "اكتب السؤال اللي بتسأل بيه عن مدة الطريق لمكان.",
+   "progress": {
+    "listening": 0,
+    "meaning": 0,
+    "imitation": 0,
+    "production": 0,
+    "transfer": 0,
+    "retention": 0
+   }
+  },
+  {
+   "id": "A2-U01-L03",
+   "target_sentence": "I'm going to visit my family next week.",
+   "meaning_ar": "هزور عيلتي الأسبوع الجاي.",
+   "context": "بتتكلم عن خطة قريبة مع زميل.",
+   "chunks": [
+    {
+     "text": "I'm going to",
+     "ar": "هعمل حاجة",
+     "role": "نية متقررة"
+    },
+    {
+     "text": "visit my family",
+     "ar": "أزور عيلتي",
+     "role": "الفعل والهدف"
+    },
+    {
+     "text": "next week",
+     "ar": "الأسبوع الجاي",
+     "role": "الوقت"
+    }
+   ],
+   "structure_note": "be going to + الفعل: خطة متقررة. next week بتحدد الوقت جوه الجملة.",
+   "reference_audio": {
+    "accent": "en-US",
+    "speed": 1,
+    "file": null
+   },
+   "pronunciation_notes": [
+    "going to بتتقال جونا في الكلام السريع"
+   ],
+   "variation_slot": "visit my family",
+   "variations": [
+    {
+     "text": "I'm going to visit my friend next week.",
+     "ar": "هزور صاحبي الأسبوع الجاي."
+    },
+    {
+     "text": "I'm going to start a new course next month.",
+     "ar": "هبدأ كورس جديد الشهر الجاي."
+    },
+    {
+     "text": "I'm going to stay at home this weekend.",
+     "ar": "هقعد في البيت الويك إند ده."
+    }
+   ],
+   "practice_dialogue": {
+    "situation_ar": "زميلك بيسألك عندك خطط الأسبوع الجاي."
+   },
+   "recall_test": "اكتب الجملة اللي بتتكلم بيها عن خطة زيارة عيلتك الأسبوع الجاي.",
+   "progress": {
+    "listening": 0,
+    "meaning": 0,
+    "imitation": 0,
+    "production": 0,
+    "transfer": 0,
+    "retention": 0
+   }
+  }
+ ]
+}

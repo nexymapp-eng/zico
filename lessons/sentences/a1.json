@@ -1,0 +1,179 @@
+{
+ "level": "A1",
+ "review_status": "draft: needs teacher review",
+ "lessons": [
+  {
+   "id": "A1-U01-L01",
+   "target_sentence": "Could I have some water, please?",
+   "meaning_ar": "ممكن آخد شوية مية، لو سمحت؟",
+   "context": "في مطعم أو كافيه، بتطلب مية من الجرسون.",
+   "chunks": [
+    {
+     "text": "Could I have",
+     "ar": "ممكن آخد",
+     "role": "طلب مهذّب"
+    },
+    {
+     "text": "some water",
+     "ar": "شوية مية",
+     "role": "الحاجة المطلوبة"
+    },
+    {
+     "text": "please",
+     "ar": "لو سمحت",
+     "role": "تأدّب"
+    }
+   ],
+   "structure_note": "Could I have + الحاجة اللي عايزها + please. طلب مهذّب، مش أمر.",
+   "reference_audio": {
+    "accent": "en-US",
+    "speed": 1,
+    "file": null
+   },
+   "pronunciation_notes": [
+    "could I بتتقال زي كلمة واحدة: كوداي",
+    "الجزء اللي بيتغير حسب الطلب هو some water"
+   ],
+   "variation_slot": "some water",
+   "variations": [
+    {
+     "text": "Could I have some tea, please?",
+     "ar": "ممكن آخد شاي، لو سمحت؟"
+    },
+    {
+     "text": "Could I have some bread, please?",
+     "ar": "ممكن آخد عيش، لو سمحت؟"
+    },
+    {
+     "text": "Could I have a menu, please?",
+     "ar": "ممكن آخد المنيو، لو سمحت؟"
+    }
+   ],
+   "practice_dialogue": {
+    "situation_ar": "انت في مطعم صغير وعايز حاجة تشربها، والجرسون واقف جانبك."
+   },
+   "recall_test": "اكتب الجملة اللي بتطلب بيها حاجة تشربها بلطف.",
+   "progress": {
+    "listening": 0,
+    "meaning": 0,
+    "imitation": 0,
+    "production": 0,
+    "transfer": 0,
+    "retention": 0
+   }
+  },
+  {
+   "id": "A1-U01-L02",
+   "target_sentence": "Nice to meet you.",
+   "meaning_ar": "تشرّفنا بمعرفتك.",
+   "context": "أول مرة تقابل حد، بعد ما تعرّف نفسك.",
+   "chunks": [
+    {
+     "text": "Nice to",
+     "ar": "تشرّفنا بـ",
+     "role": "افتتاحية"
+    },
+    {
+     "text": "meet you",
+     "ar": "بمعرفتك",
+     "role": "المعنى الأساسي"
+    }
+   ],
+   "structure_note": "Nice to meet you بتتقال في أول لقاء بس. في الوداع بنقول حاجة تانية.",
+   "reference_audio": {
+    "accent": "en-US",
+    "speed": 1,
+    "file": null
+   },
+   "pronunciation_notes": [
+    "to بتتقال خفيفة، مش تو"
+   ],
+   "variation_slot": "meet you",
+   "variations": [
+    {
+     "text": "Good to meet you.",
+     "ar": "تشرّفنا بمعرفتك، بصيغة أخف."
+    },
+    {
+     "text": "Nice to meet you too.",
+     "ar": "تشرّفنا بمعرفتك انت كمان."
+    },
+    {
+     "text": "It's nice to meet you.",
+     "ar": "الصيغة الكاملة بالضمير it's."
+    }
+   ],
+   "practice_dialogue": {
+    "situation_ar": "بتقابل زميل جديد في الشغل لأول مرة وبتعرّف نفسك."
+   },
+   "recall_test": "اكتب الجملة اللي بتقولها لما تقابل حد لأول مرة.",
+   "progress": {
+    "listening": 0,
+    "meaning": 0,
+    "imitation": 0,
+    "production": 0,
+    "transfer": 0,
+    "retention": 0
+   }
+  },
+  {
+   "id": "A1-U01-L03",
+   "target_sentence": "Excuse me, where is the station?",
+   "meaning_ar": "لو سمحت، المحطة فين؟",
+   "context": "في الشارع، بتسأل حد عن مكان المحطة.",
+   "chunks": [
+    {
+     "text": "Excuse me",
+     "ar": "لو سمحت",
+     "role": "لفت نظر"
+    },
+    {
+     "text": "where is",
+     "ar": "فين",
+     "role": "السؤال عن المكان"
+    },
+    {
+     "text": "the station",
+     "ar": "المحطة",
+     "role": "المكان المطلوب"
+    }
+   ],
+   "structure_note": "Excuse me قبل السؤال بتلفت نظر اللي قدامك، وبعدها where is + المكان.",
+   "reference_audio": {
+    "accent": "en-US",
+    "speed": 1,
+    "file": null
+   },
+   "pronunciation_notes": [
+    "excuse me بتتقال سريعة: إكسكيوزمي"
+   ],
+   "variation_slot": "the station",
+   "variations": [
+    {
+     "text": "Excuse me, where is the bank?",
+     "ar": "لو سمحت، البنك فين؟"
+    },
+    {
+     "text": "Excuse me, where is the toilet?",
+     "ar": "لو سمحت، الحمام فين؟"
+    },
+    {
+     "text": "Excuse me, where is the market?",
+     "ar": "لو سمحت، السوق فين؟"
+    }
+   ],
+   "practice_dialogue": {
+    "situation_ar": "انت في شارع مش عارفه وعايز تلاقي المحطة، فبتسأل واحد مارّ."
+   },
+   "recall_test": "اكتب السؤال اللي بتسأل بيه حد عن مكان المحطة.",
+   "progress": {
+    "listening": 0,
+    "meaning": 0,
+    "imitation": 0,
+    "production": 0,
+    "transfer": 0,
+    "retention": 0
+   }
+  }
+ ]
+}
