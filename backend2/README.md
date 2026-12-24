@@ -13,3 +13,24 @@ Run: `node server.js` (port 8788) | test: `./test.sh` (23 checks) | Docker: `doc
 - Stripe: STRIPE_SECRET_KEY, 2 prices (monthly/yearly), webhook endpoint /api/webhooks/stripe + STRIPE_WEBHOOK_SECRET. Untested against live Stripe.
 - Hosting with a persistent disk (data is a JSON file; use Postgres beyond a few thousand users), HTTPS, email provider for password reset (not built), push/live voice rooms (not built).
 - The website still uses its on-device adapter; switching it to this API is a separate step.
+
+## POST /teacher (sentence lessons, step 9)
+
+The dialogue step talks to Gemini through the server. The key stays in `GEMINI_API_KEY` on the
+server and never reaches the page.
+
+```
+curl -s localhost:8788/api/teacher -H 'Content-Type: application/json' \
+  -d '{"target":"Could I have some water, please?","situation":"في مطعم","level":"A1",
+       "session":"A1-U01-L01","message":"Water, please.","history":[]}'
+```
+
+- **No key:** 503 `teacher_unavailable` with an Arabic message, and the page keeps its
+  "the teacher step is coming" placeholder.
+- **Caps:** per user per day, per week, and per lesson session (defaults 40 / 180 / 12). A
+  refused turn is 429 `teacher_limit` with the reason and the caps.
+- **Prompt:** the model stays in the situation, keeps the target sentence in play, reacts to
+  what the learner said, and only corrects what breaks the meaning. Pronunciation is guidance,
+  never a score or a percentage.
+- **Tests:** `node backend2/test/teacher.test.js` covers the caps, the refusals, the prompt and
+  a scan that no client file carries the key name.
