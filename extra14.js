@@ -126,7 +126,7 @@
     el('slxNext').onclick = function () {
       if (el('slxNext').disabled) return;
       if (state.step < STEPS_SHOWN) render(state.step + 1);
-      else close();                   /* step 10 is the end of the lesson */
+      else { saveProgress(); close(); }   /* step 10 is the end of the lesson */
     };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     return d;
@@ -178,6 +178,7 @@
       audioOk = speak(l.target_sentence, accent, rate, function () {
         b.classList.remove('live');
         state.heard = true;
+        if (state.dims) state.dims.listening = 1;
         if (state.revealed) unlock();
       });
       if (!audioOk) {
@@ -187,6 +188,7 @@
     };
     el('slxShow').onclick = function () {
       state.revealed = true;
+      if (state.dims) state.dims.meaning = 1;
       el('slxReveal').classList.remove('slx-hidden');
       el('slxShowWrap').style.display = 'none';
       /* hearing it is the gate. With no voice on the device the text is the way through. */
@@ -316,6 +318,7 @@
           el('slxStop').style.display = 'none';
           el('slxStart').style.display = '';
           el('slxStart').textContent = 'أعد من الأول';
+          if (state.dims) state.dims.imitation = 1;
           next.disabled = false;
           return;
         }
@@ -385,6 +388,7 @@
           setNow('خلصت. تقدر تعيدها.');
           el('slxShadowGo').disabled = false;
           el('slxShadowGo').textContent = 'أعد';
+          if (state.dims) state.dims.imitation = 1;
           next.disabled = false;
         });
       }, 800);
@@ -515,7 +519,9 @@
     next.disabled = true;
     next.textContent = 'التالي';
     el('slxAnswer').oninput = function () {
-      next.disabled = el('slxAnswer').value.trim().length === 0;
+      var has = el('slxAnswer').value.trim().length > 0;
+      next.disabled = !has;
+      if (has && state.dims) state.dims.transfer = 1;
     };
   }
 
@@ -554,6 +560,11 @@
       var target = r.result === 'exact' ? '' :
         '<div class="slx-small">الجملة الأصلية: <span dir="ltr">' + esc(l.target_sentence) + '</span></div>';
       box.innerHTML = '<div class="slx-card"><b>' + head + '</b>' + miss + words + target + '</div>';
+      state.recallResult = r.result;
+      if (state.dims) {
+        if (r.result === 'exact' || r.result === 'close') state.dims.production = 1;
+        if (r.result === 'exact') state.dims.retention = 1;
+      }
       next.disabled = false;
     };
   }
@@ -589,11 +600,60 @@
     else stepLater();
   }
 
+  /* ---- progress and spaced review (issue #14) ---- */
+  function saveProgress() {
+    if (!window.Review || !state.lesson) return;
+    var recs = Review.load();
+    var rec = Review.recordFor(recs, state.lesson.id);
+    recs[state.lesson.id] = Review.finish(rec, { id: state.lesson.id, dims: state.dims || {} });
+    Review.save(recs);
+  }
+  function reviewCard() {
+    if (!window.Review) return '';
+    var due = Review.due(Review.load());
+    if (!due.length) return '';
+    var rows = due.slice(0, 5).map(function (d) {
+      var l = findLesson(d.id);
+      var name = l ? l.target_sentence : d.id;
+      return '<div class="row"><span dir="ltr" style="font-weight:700">' + esc(name) + '</span>' +
+        '<button class="chip on" onclick="SentenceLesson.open(\'' + d.id + '\')">راجع</button></div>';
+    }).join('');
+    return '<div class="card" id="slxReview"><b>مراجعة اليوم</b> <span class="small">' + due.length + ' جملة مستنية</span>' + rows + '</div>';
+  }
+  /* the review list rides on the home tab. Watch the rendered screen rather than assume how
+     the app dispatches tabs, so it survives whatever the tab code does. */
+  function activeTab() {
+    var b = document.querySelector('#tabs button.on');
+    return b ? (b.textContent || '').trim() : '';
+  }
+  function injectReview() {
+    try {
+      if (activeTab().indexOf('الرئيسية') < 0) return;
+      var app = document.getElementById('app');
+      if (!app || document.getElementById('slxReview')) return;
+      var card = reviewCard();
+      if (!card) return;
+      app.insertAdjacentHTML('afterbegin', card);
+    } catch (e) {}
+  }
+  function hookHome() {
+    try {
+      if (typeof MutationObserver === 'undefined') return;
+      var obs = new MutationObserver(function () { injectReview(); });
+      obs.observe(document.body, { childList: true, subtree: true });
+      setTimeout(injectReview, 600);
+    } catch (e) {}
+  }
+  hookHome();
+  window.SentenceReview = { card: reviewCard, save: saveProgress };
+
   function open(id) {
     var l = findLesson(id);
     if (!l) { console.warn('sentence lesson not found: ' + id); return false; }
     state.id = id; state.lesson = l;
     state.accent = storedAccent() || (l.reference_audio && l.reference_audio.accent) || 'en-US';
+    state.dims = { listening: 0, meaning: 0, imitation: 0, production: 0, transfer: 0, retention: 0 };
+    state.recallResult = null;
     shell();
     el('slx').classList.add('open');
     render(1);
