@@ -35,3 +35,14 @@ Static PWA (vanilla JS/CSS, no framework), Node 18+ backend with a JSON data fil
 ## Status
 
 Tests so far (headless Chrome, 390x844): 808-click sweep with 0 JS errors, backend2 API 30/30, site-to-server e2e 36/36, lessons 12/12, 45/45 fox poses. Details in `test-report.txt`.
+
+## The lesson path (sentence lessons)
+
+The learn tab is the sentence path now. It reads `lessons/sentences/*.json` (six sample lessons
+for now) and shows them in order: the first is open, each lesson unlocks the one after it when
+it is finished, and finishing one also schedules its review. The old word units are still in
+the app and in `lessons.js`, but the learn tab no longer renders them, so nothing from the word
+path can be opened from there; the dictionary and word data stay.
+
+The full A1-B2 content (240 lessons) is a later content task after teacher review. Until then
+the path shows these six samples.

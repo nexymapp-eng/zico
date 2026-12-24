@@ -672,6 +672,57 @@
     } catch (e) {}
   }
   hookHome();
+
+  /* ---- the lesson path is the sentence path now (issue #16) ----
+     The word units are still in the app but they are hidden and unreachable: the learn tab
+     shows the six sample sentence lessons in order, each unlocked by finishing the one before. */
+  function sentencePathHTML() {
+    var ls = allLessons();
+    if (!ls.length) return '';
+    var recs = (window.Review && Review.load()) || {};
+    var rows = ls.map(function (l, i) {
+      var done = !!(recs[l.id] && recs[l.id].reps);
+      var prevDone = i === 0 || !!(recs[ls[i - 1].id] && recs[ls[i - 1].id].reps);
+      var open = i === 0 || prevDone;
+      var cls = done ? 'done' : (open ? '' : 'lock');
+      var label = done ? 'خلصته' : (open ? 'ابدأ' : 'مقفول');
+      return '<div class="lnode"><button class="lbtn ' + cls + '" ' +
+        (open ? 'onclick="SentenceLesson.open(\'' + l.id + '\')"' : 'disabled') +
+        ' aria-label="' + esc(l.target_sentence) + '">' + (done ? '✓' : (open ? (i + 1) : '🔒')) + '</button>' +
+        '<div class="small mini" style="margin-top:4px" dir="ltr">' + esc(l.target_sentence) + '</div>' +
+        '<div class="small mini">' + label + '</div></div>';
+    }).join('');
+    return '<h2 style="margin-top:18px">مسار الجمل</h2>' +
+      '<div class="card"><div class="small">كل درس جملة واحدة تتعلّمها بالسمع والتكرار والاستخدام. الدرس بيفتح اللي بعده.</div></div>' +
+      '<div id="slxPath">' + rows + '</div>';
+  }
+  function injectPath() {
+    try {
+      if (activeTab().indexOf('تعلّم') < 0) return;
+      var app = document.getElementById('app');
+      if (!app) return;
+      if (document.getElementById('slxPath')) return;
+      var html = sentencePathHTML();
+      if (!html) return;
+      /* the sentence path is the learn screen: everything the old learn tab rendered is hidden,
+         so nothing from the word lessons can be opened from here */
+      Array.prototype.forEach.call(app.children, function (n) {
+        if (n.classList.contains('apphead') || n.id === 'slxPath') return;
+        n.style.display = 'none';
+      });
+      var head = app.querySelector('.apphead');
+      if (head) head.insertAdjacentHTML('afterend', html); else app.insertAdjacentHTML('afterbegin', html);
+    } catch (e) {}
+  }
+  function hookLearn() {
+    try {
+      if (typeof MutationObserver === 'undefined') return;
+      new MutationObserver(function () { injectPath(); }).observe(document.body, { childList: true, subtree: true });
+      setTimeout(injectPath, 700);
+    } catch (e) {}
+  }
+  hookLearn();
+  window.SentencePath = { html: sentencePathHTML, inject: injectPath };
   window.SentenceReview = { card: reviewCard, save: saveProgress };
 
   function open(id) {
