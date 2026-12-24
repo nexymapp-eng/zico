@@ -72,7 +72,33 @@
 
   /* how long the learner gets to repeat a line: a beat per word, plus a breath */
   function gapMs(text) { return SL.words(text).length * 550 + 700; }
-  function accentOf(l) { return (l.reference_audio && l.reference_audio.accent) || 'en-US'; }
+  var ACCENT_KEY = 'zico.accent';
+  function storedAccent() {
+    try {
+      var a = localStorage.getItem(ACCENT_KEY);
+      if (a === 'en-US' || a === 'en-GB') return a;
+    } catch (e) {}
+    return null;
+  }
+  function accentOf(l) {
+    /* once a lesson is open its accent never changes under the learner */
+    return state.accent || storedAccent() || (l.reference_audio && l.reference_audio.accent) || 'en-US';
+  }
+  function voiceFor(accent) { return pickVoice(accent); }
+
+  /* the browser fills its voice list asynchronously: until it does, "no voice" is unknown,
+     not missing, so the settings screen must not warn before then */
+  var voicesReady = false;
+  try {
+    if (window.speechSynthesis) {
+      var _v0 = speechSynthesis.getVoices() || [];
+      voicesReady = _v0.length > 0;
+      speechSynthesis.addEventListener('voiceschanged', function () {
+        voicesReady = true;
+        try { if (typeof SCR !== 'undefined' && SCR.settings) SCR.settings(); } catch (e) {}
+      });
+    }
+  } catch (e) {}
   function rateOf(l) { return (l.reference_audio && l.reference_audio.speed) || 1; }
 
   /* ---------- shell ---------- */
@@ -567,6 +593,7 @@
     var l = findLesson(id);
     if (!l) { console.warn('sentence lesson not found: ' + id); return false; }
     state.id = id; state.lesson = l;
+    state.accent = storedAccent() || (l.reference_audio && l.reference_audio.accent) || 'en-US';
     shell();
     el('slx').classList.add('open');
     render(1);
@@ -579,5 +606,29 @@
     if (d) d.classList.remove('open');
   }
 
-  window.SentenceLesson = { open: open, close: close, lessons: allLessons, find: findLesson };
+  /* ---- accent setting (issue #13): stored on the device, applied from the next lesson ---- */
+  function currentAccent() { return storedAccent() || 'en-US'; }
+  function setAccent(a) {
+    if (a !== 'en-US' && a !== 'en-GB') return currentAccent();
+    try { localStorage.setItem(ACCENT_KEY, a); } catch (e) {}
+    /* ST and SCR are top-level consts in the app bundle, so reach them by name, not off window */
+    try { if (typeof ST !== 'undefined' && ST.settings) ST.settings.accent = (a === 'en-GB' ? 'UK' : 'US'); } catch (e) {}
+    try { if (typeof SCR !== 'undefined' && SCR.settings) SCR.settings(); } catch (e) {}
+    return a;
+  }
+  /* empty when the device has a voice for this accent, otherwise the note to show */
+  function accentNote(a) {
+    a = a || currentAccent();
+    if (!voicesReady) return '';
+    if (voiceFor(a)) return '';
+    return a === 'en-GB'
+      ? 'الجهاز ده مفيهوش صوت بريطاني، فهنستخدم أقرب صوت متاح. تقدر تجرب متصفح تاني.'
+      : 'الجهاز ده مفيهوش صوت أمريكي، فهنستخدم أقرب صوت متاح. تقدر تجرب متصفح تاني.';
+  }
+  window.setLessonAccent = setAccent;
+  window.lessonAccent = currentAccent;
+  window.lessonAccentNote = accentNote;
+
+  window.SentenceLesson = { open: open, close: close, lessons: allLessons, find: findLesson,
+    accent: currentAccent, setAccent: setAccent, accentNote: accentNote, voiceAvailable: function (a) { return !!voiceFor(a || currentAccent()); } };
 })();
