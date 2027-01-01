@@ -1609,7 +1609,7 @@ const weekXp=()=>{const p=prog();let t=0;for(let k=0;k<7;k++){const d=new Date()
 const ago=t=>{const m=(Date.now()-t)/6e4|0;return m<60?`منذ ${Math.max(1,m)} دقيقة`:m<1440?`منذ ${m/60|0} ساعة`:`منذ ${m/1440|0} يوم`};
 /* voice + translate helpers */
 const ACC={US:"en-US",UK:"en-GB",AU:"en-AU",IN:"en-IN"};
-speak=function(t,rate,cb){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=ACC[ST.settings.accent]||"en-US";u.rate=rate||0.9;if(cb)u.onend=cb;speechSynthesis.speak(u)}catch(e){if(cb)setTimeout(cb,800)}};
+speak=function(t,rate,cb,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang||ACC[ST.settings.accent]||"en-US";u.rate=rate||0.9;if(cb)u.onend=cb;speechSynthesis.speak(u)}catch(e){if(cb)setTimeout(cb,800)}};
 function listen(cb,fail){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){fail&&fail();return false}const r=new SR();r.lang=ACC[ST.settings.accent]||"en-US";r.interimResults=false;r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=()=>{toast("المايك مش متاح");fail&&fail()};try{r.start()}catch(e){fail&&fail();return false}return true}
 function tr(t,cb){fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(t.slice(0,300))+"&langpair=en|ar").then(r=>r.json()).then(j=>cb(j.responseData.translatedText)).catch(()=>toast("الترجمة محتاجة إنترنت"))}
 const _pts=pts;pts=function(n){_pts(store.get("boost",0)>Date.now()?n*2:n)};
@@ -2762,8 +2762,7 @@ function zSpeakFallback(text,rate){return new Promise(res=>{
   const est=Math.min(12000,Math.max(1200,t.length*85));
   const tm=setTimeout(fin,est);
   try{
-    if(typeof ST==="object"&&ST&&ST.settings)ST.settings.accent=zAcc()==="uk"?"UK":"US";
-    speak(t,rate||0.9,fin);
+    speak(t,rate||0.9,fin,zAcc()==="uk"?"en-GB":"en-US");
   }catch(e){fin()}
 })}
 async function zPlayX(l,n,rate){
