@@ -2813,6 +2813,7 @@ async function zPlayFor(l,idx,rate){if(!zSrc(l,idx))await zLoadAudio(l.id);retur
 
 /* ---------- tiny UI helpers ---------- */
 const zEsc=s=>esc(String(s||""));
+function zShuffleOpts(opts,a){const sh=shuffle((opts||[]).map((t,i)=>({t,ok:i===a})));return{opts:sh.map(x=>x.t),a:sh.findIndex(x=>x.ok)}}
 const zSpk=()=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
 const ZICO={lock:'<svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3z"/></svg>',
  mic:'<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg>',
@@ -3473,18 +3474,19 @@ function zReadPassage(el,step){
 }
 function zReadQuestions(el){
   const l=ZS.l,qs=l.qs||[];
-  const answered=new Array(qs.length).fill(false);
+  const sqs=qs.map(q=>Object.assign({},q,zShuffleOpts(q.opts,q.a)));
+  const answered=new Array(sqs.length).fill(false);
   const draw=()=>{
     el.innerHTML=zReadHead(2,"أسئلة الفهم")+
       zSay("think","ثلاث أسئلة على النص. سؤالين جوابهم في النص، وسؤال محتاج تفهم مش تقرا بس.")+
-      qs.map((q,qi)=>`<div class="zs-card"><div class="zs-small" dir="rtl" style="color:var(--mute)">سؤال ${qi+1} من ${qs.length}</div>
+      sqs.map((q,qi)=>`<div class="zs-card"><div class="zs-small" dir="rtl" style="color:var(--mute)">سؤال ${qi+1} من ${sqs.length}</div>
         <div class="zs-en" style="font-size:1.02rem;margin-top:6px">${zEsc(q.q)}</div>
         <div class="zs-small" dir="rtl" style="margin-top:4px">${zEsc(q.ar||"")}</div>
         <div class="zs-opts" id="zrq${qi}" style="margin-top:10px">${q.opts.map((o,i)=>`<button class="zs-opt" data-q="${qi}" data-i="${i}"><span class="k">${"ABC"[i]}</span><span class="t" dir="ltr">${zEsc(o)}</span></button>`).join("")}</div>
         <div id="zrf${qi}" style="margin-top:8px"></div></div>`).join("")+
       zNextBtn("خلصت الأسئلة",null,"جاوب الأسئلة الثلاثة");
     el.querySelectorAll(".zs-opt").forEach(b=>b.onclick=()=>{
-      const qi=+b.dataset.q,i=+b.dataset.i,q=qs[qi];
+      const qi=+b.dataset.q,i=+b.dataset.i,q=sqs[qi];
       if(answered[qi])return;
       const fb=document.getElementById("zrf"+qi);
       if(i===q.a){
@@ -3701,7 +3703,7 @@ function zFormDue(id){
 function zSpineNew(lid,text){const S=window.SPINE;return !!(S&&S.isNew&&S.isNew(lid,text))}
 function zSpineTag(lid,text){return zSpineNew(lid,text)?'<span class="zs-new" dir="rtl">كلمة جديدة</span>':''}
 function zStWords(el){
-  const l=ZS.l,L=zLay(),ws=L.l3||[],q=L.l3q;
+  const l=ZS.l,L=zLay(),ws=L.l3||[],q=L.l3q,sq=q?zShuffleOpts(q.opts,q.a):null;
   if(!ws.length){
     el.innerHTML=zHead(ZS.stage,"استكشاف الكلمات")+
       zSay("think","الطبقة دي لسه مش متجهزة للدرس ده. هتتضاف لما الوحدة تتوسّع.")+zNextBtn("كمّل");
@@ -3719,7 +3721,7 @@ function zStWords(el){
     (q?`<div class="zs-card"><b dir="rtl">اختبار سريع</b>
       <div class="zs-small" dir="rtl" style="margin-top:6px">${zEsc(q.ar||"")}</div>
       <div class="zs-en" style="margin-top:8px">${zEsc(q.q)}</div>
-      <div class="zs-opts" id="zwq" style="margin-top:10px">${q.opts.map((o,i)=>`<button class="zs-opt" data-i="${i}"><span class="k">${"ABC"[i]}</span><span class="t" dir="ltr">${zEsc(o)}</span></button>`).join("")}</div>
+      <div class="zs-opts" id="zwq" style="margin-top:10px">${sq.opts.map((o,i)=>`<button class="zs-opt" data-i="${i}"><span class="k">${"ABC"[i]}</span><span class="t" dir="ltr">${zEsc(o)}</span></button>`).join("")}</div>
       <div id="zwfb" style="margin-top:10px"></div></div>`:"")+
     zNextBtn("فهمت الكلمات",null,"جاوب الاختبار السريع الأول");
   el.querySelectorAll(".zs-use").forEach(row=>row.onclick=()=>{
@@ -3731,7 +3733,7 @@ function zStWords(el){
     let solved=false;
     el.querySelectorAll("#zwq .zs-opt").forEach(b=>b.onclick=()=>{
       if(solved)return;
-      const i=+b.dataset.i,ok=i===q.a;
+      const i=+b.dataset.i,ok=i===sq.a;
       try{beep(ok)}catch(e){}
       if(ok){
         solved=true;b.classList.add("ok");
@@ -3800,12 +3802,13 @@ function zStTest(el){
 
   const p1=()=>{
     part=0;
+    const sd=zShuffleOpts(t.direct.opts,t.direct.a);
     el.innerHTML=head()+dots()+
       zSay("listen","هتسمع جملة الدرس. اختار معناها.")+
       `<div class="zs-card"><div class="zs-row mid">${zPlayBtn("zt1p",true,"اسمع الجملة")}</div>
         <div class="zs-small" dir="rtl" style="margin-top:8px" id="zt1h">الاختيارات بتفتح بعد ما تسمع الجملة لآخرها.</div>
         <div id="zaud" style="margin-top:6px"></div>
-        <div class="zs-opts" id="zt1o" style="margin-top:12px">${t.direct.opts.map((o,i)=>`<button class="zs-opt" data-i="${i}" disabled><span class="k">${"ABC"[i]}</span><span class="t" dir="rtl">${zEsc(o)}</span></button>`).join("")}</div>
+        <div class="zs-opts" id="zt1o" style="margin-top:12px">${sd.opts.map((o,i)=>`<button class="zs-opt" data-i="${i}" disabled><span class="k">${"ABC"[i]}</span><span class="t" dir="rtl">${zEsc(o)}</span></button>`).join("")}</div>
         <div id="zt1fb" style="margin-top:10px"></div></div>`;
     let heard=false,locked=false;
     const open=()=>{heard=true;const h=document.getElementById("zt1h");if(h)h.textContent="اختار المعنى اللي سمعته.";
@@ -3818,11 +3821,11 @@ function zStTest(el){
     setTimeout(play,420);
     el.querySelectorAll("#zt1o .zs-opt").forEach(b=>b.onclick=()=>{
       if(locked||!heard)return;locked=true;
-      const i=+b.dataset.i,ok=i===t.direct.a;res.direct=ok;
-      el.querySelectorAll("#zt1o .zs-opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===t.direct.a)x.classList.add("ok")});
+      const i=+b.dataset.i,ok=i===sd.a;res.direct=ok;
+      el.querySelectorAll("#zt1o .zs-opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===sd.a)x.classList.add("ok")});
       if(!ok)b.classList.add("no");
       try{beep(ok)}catch(e){}
-      document.getElementById("zt1fb").innerHTML=`<div class="zs-small" dir="rtl" style="color:${ok?"var(--teal2)":"#b9500b"};font-weight:700">${ok?"صح.":"المعنى الصح: "+zEsc(t.direct.opts[t.direct.a])}</div>
+      document.getElementById("zt1fb").innerHTML=`<div class="zs-small" dir="rtl" style="color:${ok?"var(--teal2)":"#b9500b"};font-weight:700">${ok?"صح.":"المعنى الصح: "+zEsc(sd.opts[sd.a])}</div>
         <button class="btn or" id="zt1n" style="width:100%;margin-top:10px">اللي بعده</button>`;
       document.getElementById("zt1n").onclick=p2;
     });
@@ -3872,6 +3875,7 @@ function zStTest(el){
 
   const p3=()=>{
     part=2;
+    const sv=zShuffleOpts(t.vocab.opts,t.vocab.a);
     const s=t.vocab.s,word=t.vocab.word;
     const hl=s.replace(new RegExp("\\b("+word+")\\b","i"),'<b style="color:var(--or2)">$1</b>');
     el.innerHTML=head()+dots()+
@@ -3880,7 +3884,7 @@ function zStTest(el){
         <div class="zs-row mid" style="margin-top:10px">${zPlayBtn("zt3p",true,"اسمع الجملة")}</div>
         <div class="zs-small" dir="rtl" style="margin-top:8px">${zEsc(t.vocab.ar||"")}</div>
         <div id="zaud" style="margin-top:6px"></div>
-        <div class="zs-opts" id="zt3o" style="margin-top:12px">${t.vocab.opts.map((o,i)=>`<button class="zs-opt" data-i="${i}" disabled><span class="k">${"ABC"[i]}</span><span class="t" dir="rtl">${zEsc(o)}</span></button>`).join("")}</div>
+        <div class="zs-opts" id="zt3o" style="margin-top:12px">${sv.opts.map((o,i)=>`<button class="zs-opt" data-i="${i}" disabled><span class="k">${"ABC"[i]}</span><span class="t" dir="rtl">${zEsc(o)}</span></button>`).join("")}</div>
         <div id="zt3fb" style="margin-top:10px"></div></div>`;
     let heard=false,locked=false;
     document.getElementById("zt3p").onclick=()=>{
@@ -3893,11 +3897,11 @@ function zStTest(el){
     };
     el.querySelectorAll("#zt3o .zs-opt").forEach(b=>b.onclick=()=>{
       if(locked||!heard)return;locked=true;
-      const i=+b.dataset.i,ok=i===t.vocab.a;res.vocab=ok;
-      el.querySelectorAll("#zt3o .zs-opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===t.vocab.a)x.classList.add("ok")});
+      const i=+b.dataset.i,ok=i===sv.a;res.vocab=ok;
+      el.querySelectorAll("#zt3o .zs-opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===sv.a)x.classList.add("ok")});
       if(!ok)b.classList.add("no");
       try{beep(ok)}catch(e){}
-      document.getElementById("zt3fb").innerHTML=`<div class="zs-small" dir="rtl" style="color:${ok?"var(--teal2)":"#b9500b"};font-weight:700">${ok?"صح.":"المعنى الصح: "+zEsc(t.vocab.opts[t.vocab.a])}</div>
+      document.getElementById("zt3fb").innerHTML=`<div class="zs-small" dir="rtl" style="color:${ok?"var(--teal2)":"#b9500b"};font-weight:700">${ok?"صح.":"المعنى الصح: "+zEsc(sv.opts[sv.a])}</div>
         <button class="btn or" id="zt3n" style="width:100%;margin-top:10px">خلصت الاختبار</button>`;
       document.getElementById("zt3n").onclick=finish;
     });
