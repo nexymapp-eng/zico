@@ -188,5 +188,175 @@
       "uk"
     ],
     "reason": "Stage 4: the food had gone -> the food was all gone"
+  },
+  {
+    "lesson": "b1u4l3",
+    "key": "x[2]",
+    "text": "It seems to me that speaking every day helps a lot.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: replaced duplicate l2[2] variation"
+  },
+  {
+    "lesson": "b1u4l4",
+    "key": "x[2]",
+    "text": "You have a point, but I still think we should start early.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: replaced duplicate l2[2] variation"
+  },
+  {
+    "lesson": "b1u4l5",
+    "key": "x[2]",
+    "text": "I'd say it depends on what you need most right now.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: replaced duplicate l2[2] variation"
+  },
+  {
+    "lesson": "b1u5l4",
+    "key": "x[2]",
+    "text": "Let's agree to disagree on this point for now.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: replaced duplicate l2[2] variation"
+  },
+  {
+    "lesson": "b1u6l4",
+    "key": "x[2]",
+    "text": "It's not a big deal, but it wastes a lot of time.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: replaced duplicate l2[2] variation"
+  },
+  {
+    "lesson": "b1u10l4",
+    "key": "x[0]",
+    "text": "The airline had no record of my payment.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: replaced duplicate l2[0] variation"
+  },
+  {
+    "lesson": "a2u5l1",
+    "key": "x[9]",
+    "text": "I'm looking for a bag for my sister.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: aligned a2u5l1 l4[1].t with situation"
+  },
+  {
+    "lesson": "a1u1l1",
+    "key": "x[9]",
+    "text": "Hi, I'm Omar.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
+  },
+  {
+    "lesson": "a1u1l2",
+    "key": "x[9]",
+    "text": "Nice to meet you, Sara.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
+  },
+  {
+    "lesson": "a1u1l3",
+    "key": "x[9]",
+    "text": "How's it going, Omar?",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
+  },
+  {
+    "lesson": "a1u1l4",
+    "key": "x[9]",
+    "text": "I'm fine, thanks.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
+  },
+  {
+    "lesson": "a1u1l5",
+    "key": "x[9]",
+    "text": "See you on Monday.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
+  },
+  {
+    "lesson": "a1u2l1",
+    "key": "x[9]",
+    "text": "I'm twenty-two years old.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
+  },
+  {
+    "lesson": "a1u2l2",
+    "key": "x[9]",
+    "text": "I'm from Cairo.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
+  },
+  {
+    "lesson": "a1u2l3",
+    "key": "x[9]",
+    "text": "I live in Cairo.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
+  },
+  {
+    "lesson": "a1u2l4",
+    "key": "x[9]",
+    "text": "I work in a bank.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
+  },
+  {
+    "lesson": "a1u2l5",
+    "key": "x[9]",
+    "text": "I'm a student at Cairo University.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 5: varied l4[1] for first two units sample (a1u1-a1u2)"
   }
 ]
