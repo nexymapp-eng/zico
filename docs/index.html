@@ -2725,7 +2725,7 @@ const zPct=()=>{const a=zAll(),d=a.filter(zDone).length;return a.length?Math.rou
 
 /* ---------- audio ---------- */
 const ZSND={el:null,cur:null,srcLoading:{}};
-function zHaveAudio(id){return !!(window.SND&&window.SND.us&&window.SND.us[id])}
+function zHaveAudio(id){return !!(window.SND&&window.SND[zAcc()]&&window.SND[zAcc()][id])}
 function zLoadAudio(id){return new Promise(res=>{if(zHaveAudio(id))return res(true);
   const _m=id.match(/^([ab][12]u\d+)/);const f=_m?("snd-"+_m[1]+".js"):(/^a2/.test(id)?"snd-a2.js":"snd-a1.js");
   if(ZSND.srcLoading[f]){ZSND.srcLoading[f].push(res);setTimeout(()=>res(zHaveAudio(id)),4000);return}
@@ -2753,8 +2753,32 @@ function zXList(l){const L=(l&&l.layers)||{},o=[];
  if(l&&l.rp&&l.rp.en)o.push(l.rp.en);
  return o}
 function zSrcX(l,n){const d=(window.SND&&window.SND[zAcc()]||{})[l.id];if(!d||!d.x)return null;return d.x[n]||null}
-async function zPlayX(l,n,rate){if(!zSrcX(l,n))await zLoadAudio(l.id);const s=zSrcX(l,n);if(s)return zPlay(s,rate);return null}
-function zPlayXText(l,text){const a=zXList(l),n=a.indexOf(text);if(n<0){try{speak(text,.9)}catch(e){};return Promise.resolve(null)}return zPlayX(l,n,1)}
+function zSpeakFallback(text,rate){return new Promise(res=>{
+  const t=String(text||"").trim();
+  if(!t)return res("none");
+  zStop();
+  let done=false;
+  const fin=()=>{if(done)return;done=true;clearTimeout(tm);res("ok")};
+  const est=Math.min(12000,Math.max(1200,t.length*85));
+  const tm=setTimeout(fin,est);
+  try{
+    if(typeof ST==="object"&&ST&&ST.settings)ST.settings.accent=zAcc()==="uk"?"UK":"US";
+    speak(t,rate||0.9,fin);
+  }catch(e){fin()}
+})}
+async function zPlayX(l,n,rate){
+  if(!zHaveAudio(l.id))await zLoadAudio(l.id);
+  const s=zSrcX(l,n);
+  if(s)return zPlay(s,rate);
+  const txt=(zXList(l)||[])[n];
+  if(txt)return zSpeakFallback(txt,rate||0.9);
+  return "none";
+}
+function zPlayXText(l,text){
+  const a=zXList(l),n=a.indexOf(text);
+  if(n<0)return zSpeakFallback(text,0.9);
+  return zPlayX(l,n,1);
+}
 function zImgURL(l,slot){const P=window.ZIMGP||{};const k=l.id+"-"+slot;if(P[k])return P[k];const B=window.ZIMGB||{};const u=String(l.id).replace(/l\d+$/,"");const b=B[u]||B._default||"img/";return b+l.id+"-"+slot+".webp"}
 /* a real photograph of the moment if the lesson has one, otherwise the drawn scene */
 
@@ -2795,7 +2819,7 @@ function zShot(l,slot,scId,night,cap){
   const fb=scId?zScene(scId,night,cap):"";
   if(!(l&&l.im&&l.im.length>=slot))return fb;
   return `<div class="zs-shot"><div class="zs-fb">${fb}</div><img class="zs-pic" loading="lazy" decoding="async" alt="" src="${zImgURL(l,slot)}" data-k="${l.id}-${slot}" onload="this.classList.add('zs-ok')" onerror="this.closest('.zs-shot').classList.add('zbad')"></div>`}
-function zStop(){try{if(ZSND.el){ZSND.el.pause();ZSND.el.currentTime=0}ZSND.el=null}catch(e){}document.querySelectorAll(".zs-play.zs-live").forEach(b=>b.classList.remove("zs-live"))}
+function zStop(){try{if(ZSND.el){ZSND.el.pause();ZSND.el.currentTime=0}ZSND.el=null}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}document.querySelectorAll(".zs-play.zs-live").forEach(b=>b.classList.remove("zs-live"))}
 function zPlay(src,rate){return new Promise(res=>{
   if(!src){zShowSkip();return res("none")}
   zStop();const a=new Audio(src);ZSND.el=a;let done=false,moved=false;
@@ -2809,7 +2833,14 @@ function zPlay(src,rate){return new Promise(res=>{
   a.play().catch(()=>fin("fail"));
 })}
 const zWait=ms=>new Promise(r=>setTimeout(r,ms));
-async function zPlayFor(l,idx,rate){if(!zSrc(l,idx))await zLoadAudio(l.id);return zPlay(zSrc(l,idx),rate)}
+async function zPlayFor(l,idx,rate){
+  if(!zHaveAudio(l.id))await zLoadAudio(l.id);
+  const s=zSrc(l,idx);
+  if(s)return zPlay(s,rate);
+  const txt=idx<0?(l.kind==="read"?l.passage:l.s):(l.ch&&l.ch[idx]&&l.ch[idx][0]);
+  if(txt)return zSpeakFallback(txt,rate||0.9);
+  return zPlay(null,rate);
+}
 
 /* ---------- tiny UI helpers ---------- */
 const zEsc=s=>esc(String(s||""));
