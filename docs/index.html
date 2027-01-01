@@ -2724,7 +2724,7 @@ function zUnlocked(l){if(l.ui===0&&l.li===0)return true;if(l.li>0)return zDone(S
 const zPct=()=>{const a=zAll(),d=a.filter(zDone).length;return a.length?Math.round(d/a.length*100):0};
 
 /* ---------- audio ---------- */
-const ZSND={el:null,cur:null,srcLoading:{}};
+const ZSND={el:null,cur:null,srcLoading:{},mode:"normal",ctx:null,nodes:[],playId:0,noiseBuf:null};
 function zHaveAudio(id){return !!(window.SND&&window.SND[zAcc()]&&window.SND[zAcc()][id])}
 function zLoadAudio(id){return new Promise(res=>{if(zHaveAudio(id))return res(true);
   const _m=id.match(/^([ab][12]u\d+)/);const f=_m?("snd-"+_m[1]+".js"):(/^a2/.test(id)?"snd-a2.js":"snd-a1.js");
@@ -2763,7 +2763,8 @@ function zSpeakFallback(text,rate){return new Promise(res=>{
   const tm=setTimeout(fin,est);
   try{
     if(typeof ST==="object"&&ST&&ST.settings)ST.settings.accent=zAcc()==="uk"?"UK":"US";
-    speak(t,rate||0.9,fin);
+    const r=(rate||0.9)*(ZSND.mode==="fast"?1.1:1);
+    speak(t,r,fin);
   }catch(e){fin()}
 })}
 async function zPlayX(l,n,rate){
@@ -2819,19 +2820,132 @@ function zShot(l,slot,scId,night,cap){
   const fb=scId?zScene(scId,night,cap):"";
   if(!(l&&l.im&&l.im.length>=slot))return fb;
   return `<div class="zs-shot"><div class="zs-fb">${fb}</div><img class="zs-pic" loading="lazy" decoding="async" alt="" src="${zImgURL(l,slot)}" data-k="${l.id}-${slot}" onload="this.classList.add('zs-ok')" onerror="this.closest('.zs-shot').classList.add('zbad')"></div>`}
-function zStop(){try{if(ZSND.el){ZSND.el.pause();ZSND.el.currentTime=0}ZSND.el=null}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}document.querySelectorAll(".zs-play.zs-live").forEach(b=>b.classList.remove("zs-live"))}
-function zPlay(src,rate){return new Promise(res=>{
-  if(!src){zShowSkip();return res("none")}
-  zStop();const a=new Audio(src);ZSND.el=a;let done=false,moved=false;
-  const fin=v=>{if(done)return;done=true;clearTimeout(tm);clearTimeout(wd);if(ZSND.el===a)ZSND.el=null;if(v!=="ok")zShowSkip();res(v)};
-  const tm=setTimeout(()=>fin("fail"),20000);
+function zClearNodes(arr){
+  (arr||[]).forEach(n=>{
+    try{if(n&&typeof n.stop==="function")n.stop()}catch(e){}
+    try{if(n&&typeof n.disconnect==="function")n.disconnect()}catch(e){}
+  });
+}
+function zStop(){
+  ZSND.playId=(ZSND.playId||0)+1;
+  try{if(ZSND.el){ZSND.el.pause();ZSND.el.currentTime=0}ZSND.el=null}catch(e){}
+  if(ZSND.nodes&&ZSND.nodes.length){const old=ZSND.nodes;ZSND.nodes=[];zClearNodes(old)}
+  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+  document.querySelectorAll(".zs-play.zs-live").forEach(b=>b.classList.remove("zs-live"));
+}
+function zNoiseBuffer(ctx){
+  if(ZSND.noiseBuf&&ZSND.noiseBuf.sampleRate===ctx.sampleRate)return ZSND.noiseBuf;
+  const len=Math.max(1,Math.floor(ctx.sampleRate*3));
+  const buf=ctx.createBuffer(1,len,ctx.sampleRate);
+  const data=buf.getChannelData(0);
+  let seed=20261216>>>0,b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(let i=0;i<len;i++){
+    seed=(seed*1664525+1013904223)>>>0;
+    const white=(seed/4294967296)*2-1;
+    b0=0.99886*b0+white*0.0555179;
+    b1=0.99332*b1+white*0.0750759;
+    b2=0.96900*b2+white*0.1538520;
+    b3=0.86650*b3+white*0.3104856;
+    b4=0.55000*b4+white*0.5329522;
+    b5=-0.7616*b5-white*0.0168980;
+    data[i]=(b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.08;
+    b6=white*0.115926;
+  }
+  ZSND.noiseBuf=buf;
+  return buf;
+}
+async function zSrcToArrayBuf(src){
+  if(typeof src==="string"&&src.startsWith("data:")){
+    const idx=src.indexOf(",");
+    const b64=idx>=0?src.slice(idx+1):"";
+    const bin=atob(b64);
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  const r=await fetch(src);
+  return r.arrayBuffer();
+}
+function zPlayBasic(src,rate,myId){return new Promise(res=>{
+  if(myId!==ZSND.playId)return res("cancel");
+  const a=new Audio(src);ZSND.el=a;let done=false,moved=false;
+  const fin=v=>{if(done)return;done=true;clearTimeout(tm);clearTimeout(wd);if(ZSND.el===a)ZSND.el=null;if(v==="fail"||v==="none")zShowSkip();res(v)};
+  const tm=setTimeout(()=>fin(myId!==ZSND.playId?"cancel":"fail"),20000);
   a.playbackRate=rate||1;
   a.ontimeupdate=()=>{moved=true};
-  a.onended=()=>fin(moved?"ok":"fail");
-  a.onerror=()=>fin("fail");
-  const wd=setTimeout(()=>{if(!moved)fin("fail")},2600);
-  a.play().catch(()=>fin("fail"));
+  a.onended=()=>fin(myId!==ZSND.playId?"cancel":(moved?"ok":"fail"));
+  a.onerror=()=>fin(myId!==ZSND.playId?"cancel":"fail");
+  const wd=setTimeout(()=>{if(!moved)fin(myId!==ZSND.playId?"cancel":"fail")},2600);
+  a.play().catch(()=>fin(myId!==ZSND.playId?"cancel":"fail"));
 })}
+async function zPlayFX(src,rate,mode,myId){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return zPlayBasic(src,rate||1,myId);
+  let ctx=ZSND.ctx;
+  if(!ctx||ctx.state==="closed"){ctx=new AC();ZSND.ctx=ctx}
+  if(ctx.state==="suspended"){
+    try{await Promise.race([ctx.resume(),zWait(600)])}catch(e){}
+    if(myId!==ZSND.playId)return "cancel";
+    if(ctx.state!=="running")return zPlayBasic(src,rate||1,myId);
+  }
+  const ab=await zSrcToArrayBuf(src);
+  if(myId!==ZSND.playId)return "cancel";
+  const decoded=await ctx.decodeAudioData(ab);
+  if(myId!==ZSND.playId)return "cancel";
+  const srcNode=ctx.createBufferSource();
+  srcNode.buffer=decoded;
+  srcNode.playbackRate.value=rate||1;
+  const localNodes=[srcNode];
+  if(mode==="phone"){
+    const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=300;hp.Q.value=0.707;
+    const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3400;lp.Q.value=0.707;
+    srcNode.connect(hp);hp.connect(lp);lp.connect(ctx.destination);
+    localNodes.push(hp,lp);
+  }else if(mode==="noise"){
+    const sg=ctx.createGain();sg.gain.value=1;
+    srcNode.connect(sg);sg.connect(ctx.destination);
+    const ns=ctx.createBufferSource();
+    ns.buffer=zNoiseBuffer(ctx);ns.loop=true;
+    const nlp=ctx.createBiquadFilter();nlp.type="lowpass";nlp.frequency.value=1800;
+    const ng=ctx.createGain();ng.gain.value=0.14;
+    ns.connect(nlp);nlp.connect(ng);ng.connect(ctx.destination);
+    localNodes.push(sg,ns,nlp,ng);
+    ns.start(0);
+  }else{
+    srcNode.connect(ctx.destination);
+  }
+  ZSND.nodes=localNodes;
+  return new Promise(res=>{
+    let done=false;
+    const fin=v=>{
+      if(done)return;done=true;clearTimeout(tm);
+      if(ZSND.nodes===localNodes)ZSND.nodes=[];
+      zClearNodes(localNodes);
+      res(v);
+    };
+    const est=Math.min(25000,Math.max(1500,Math.ceil((decoded.duration/(rate||1))*1000)+1500));
+    const tm=setTimeout(()=>fin(myId!==ZSND.playId?"cancel":"ok"),est);
+    srcNode.onended=()=>fin(myId!==ZSND.playId?"cancel":"ok");
+    try{srcNode.start(0)}catch(e){fin("fail")}
+  });
+}
+function zPlay(src,rate,opts){
+  if(!src){zShowSkip();return Promise.resolve("none")}
+  zStop();
+  const myId=ZSND.playId;
+  const mode=(opts&&opts.mode)||ZSND.mode||"normal";
+  if(mode==="phone"||mode==="noise"){
+    return zPlayFX(src,rate||1,mode,myId).then(r=>{
+      if(r==="fail"&&myId===ZSND.playId)return zPlayBasic(src,rate||1,myId);
+      return r;
+    }).catch(()=>{
+      if(myId!==ZSND.playId)return "cancel";
+      return zPlayBasic(src,rate||1,myId);
+    });
+  }
+  const effRate=(rate||1)*(mode==="fast"?1.1:1);
+  return zPlayBasic(src,effRate,myId);
+}
 const zWait=ms=>new Promise(r=>setTimeout(r,ms));
 async function zPlayFor(l,idx,rate){
   if(!zHaveAudio(l.id))await zLoadAudio(l.id);
@@ -2874,6 +2988,7 @@ let ZS={id:null,stage:0,mode:"lesson",l:null,busy:false,stages:[]};
 function zsOpen(id,mode){
   const l=zById(id);if(!l)return;
   const _md=mode||((l.kind==="read")?"read":"lesson");ZS={id:id,stage:0,mode:_md,l:l,busy:false,stages:zStages(l,_md)};
+  ZSND.mode="normal";
   zStop();
   let ov=document.getElementById("zs");
   if(!ov){ov=document.createElement("div");ov.id="zs";ov.className="zs";document.body.appendChild(ov)}
@@ -2969,10 +3084,15 @@ function zStages(l,mode){
 /* ---------- stage 1: listen and understand ---------- */
 function zStListen(el){
   const l=ZS.l;const s0=((zVar(l.id)||{}).v||[{}])[0]||{};
-  let heard=false;
+  const L=zLay();
+  const dq=(L.ts&&L.ts.direct&&Array.isArray(L.ts.direct.opts))?zShuffleOpts(L.ts.direct.opts,L.ts.direct.a):null;
+  const modes=[["normal","عادي"],["fast","أسرع 1.1x"],["phone","مكالمة تليفون"],["noise","ضوضاء"]];
+  let heard=false,revealed=false,answered=false;
   const setAud=h=>{const f=document.getElementById("zaud");if(f)f.innerHTML=h};
-  const ok=()=>{heard=true;setAud("");zGate(l.id,"s1");zUnlock()};
+  const ok=()=>{heard=true;setAud("");zGate(l.id,"s1");if(revealed)zUnlock()};
   const reveal=()=>{
+    if(revealed)return;revealed=true;
+    const ch=document.getElementById("zcanthear");if(ch)ch.remove();
     const box=document.getElementById("zreveal");if(!box)return;
     box.innerHTML=`<div class="zs-en">${zEsc(l.s)}</div><div class="zs-tr" dir="rtl">${zEsc(l.tr)}</div>
       <div class="zs-small" dir="rtl" style="margin-top:10px"><b>المعنى المقصود:</b> ${zEsc(l.mn)}</div>
@@ -2984,17 +3104,43 @@ function zStListen(el){
     zDim(l.id,"M",1);
   };
   el.innerHTML=zHead(ZS.stage,"استماع وفهم")+
-    zSay("read","اسمع الجملة الأول من غير نص. ركّز في الإيقاع، مش في الكلمات.")+
+    zSay("read","استماع أعمى: اسمع الجملة الأول والنص مستخبي، وجاوب سؤال الفهم عشان يظهر النص.")+
     `${zShot(ZS.l,1,s0.sc,s0.n)}
-    <div class="zs-card"><div class="zs-row mid">${zPlayBtn("zsp",true,"شغّل الجملة")}<button class="zs-chip ghost" id="zslow">أبطأ شوية</button></div>
+    <div class="zs-card">
+      <div class="zs-row mid">${zPlayBtn("zsp",true,"شغّل الجملة")}<button class="zs-chip ghost" id="zslow">أبطأ شوية</button></div>
+      <div class="zs-small" dir="rtl" style="text-align:center;margin-top:10px;color:var(--mute)">مستوى الصوت:</div>
+      <div class="zs-row mid" id="zlmodes" style="gap:6px;margin-top:6px" role="group" aria-label="مستوى الصوت">${modes.map(([k,lb])=>`<button class="zs-chip ${ZSND.mode===k?"on":""}" data-m="${k}">${lb}</button>`).join("")}</div>
       <div id="zaud" style="margin-top:10px"></div>
-      <div id="zreveal" style="margin-top:14px"></div></div>`;
+      ${dq?`<div id="zlqbox" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+        <div class="zs-small" dir="rtl"><b>اختار المعنى اللي سمعته:</b></div>
+        <div class="zs-opts" id="zlqo" style="margin-top:8px">${dq.opts.map((o,i)=>`<button class="zs-opt" data-i="${i}"><span class="k">${"ABC"[i]}</span><span class="t" dir="rtl">${zEsc(o)}</span></button>`).join("")}</div>
+        <div id="zlqfb" style="margin-top:8px"></div>
+      </div>`:""}
+      <button class="btn alt sm" id="zcanthear" style="width:100%;margin-top:12px">مش سامع — وريني النص</button>
+      <div id="zreveal" style="margin-top:14px"></div>
+    </div>`;
+  el.querySelectorAll("#zlmodes .zs-chip").forEach(chip=>chip.onclick=()=>{
+    const m=chip.dataset.m;if(!m)return;
+    zStop();ZSND.mode=m;
+    el.querySelectorAll("#zlmodes .zs-chip").forEach(x=>x.classList.toggle("on",x.dataset.m===m));
+  });
   document.getElementById("zsp").onclick=()=>{const b=document.getElementById("zsp");b.classList.add("zs-live");
-    zPlayFor(l,-1,1).then(r=>{b.classList.remove("zs-live");if(r==="ok")ok();else setAud(zAudioNote())})};
-  document.getElementById("zslow").onclick=()=>zPlayFor(l,-1,.72).then(r=>{if(r==="ok")ok();else setAud(zAudioNote())});
-  const b=document.createElement("button");b.className="btn alt big";b.style.width="100%";b.style.marginTop="12px";b.textContent="وريني النص والمعنى";
-  el.querySelector(".zs-card").appendChild(b);
-  b.onclick=()=>{b.remove();reveal()};
+    zPlayFor(l,-1,1).then(r=>{b.classList.remove("zs-live");if(r==="cancel")return;if(r==="ok")ok();else setAud(zAudioNote())})};
+  document.getElementById("zslow").onclick=()=>zPlayFor(l,-1,.72).then(r=>{if(r==="cancel")return;if(r==="ok")ok();else setAud(zAudioNote())});
+  if(dq){
+    el.querySelectorAll("#zlqo .zs-opt").forEach(btn=>btn.onclick=()=>{
+      if(answered)return;answered=true;
+      const i=+btn.dataset.i,isOk=i===dq.a;
+      el.querySelectorAll("#zlqo .zs-opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===dq.a)x.classList.add("ok")});
+      if(!isOk)btn.classList.add("no");
+      try{beep(isOk)}catch(e){}
+      const fb=document.getElementById("zlqfb");
+      if(fb)fb.innerHTML=`<div class="zs-small" dir="rtl" style="color:${isOk?"var(--teal2)":"#b9500b"};font-weight:700">${isOk?"صح! دلوقتي تقدر تشوف النص.":"المعنى الصح: "+zEsc(dq.opts[dq.a])}</div>`;
+      reveal();
+    });
+  }
+  const chBtn=document.getElementById("zcanthear");
+  if(chBtn)chBtn.onclick=()=>reveal();
 }
 
 /* ---------- stage 2: chunk breakdown ---------- */
