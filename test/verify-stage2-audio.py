@@ -45,8 +45,10 @@ def main():
             res = page.evaluate("""async () => {
               const calls = [];
               const origSpeak = window.speak;
-              window.speak = function(text, rate, cb) {
-                calls.push({ text, rate, accent: (typeof ST === 'object' && ST && ST.settings) ? ST.settings.accent : null, zacc: zAcc() });
+              const origStAccent = ST.settings.accent;
+              ST.settings.accent = 'AU';
+              window.speak = function(text, rate, cb, lang) {
+                calls.push({ text, rate, lang, stAccent: ST.settings.accent, zacc: zAcc() });
                 if (typeof cb === 'function') setTimeout(cb, 0);
               };
 
@@ -67,6 +69,13 @@ def main():
 
               zSetAcc('uk');
               const r4 = await zPlayFor(l, -1, 1);
+              const stAfterAU = ST.settings.accent;
+
+              // Also verify IN is preserved
+              ST.settings.accent = 'IN';
+              zSetAcc('us');
+              const r5in = await zPlayFor(l, -1, 1);
+              const stAfterIN = ST.settings.accent;
 
               // Test reading lesson null audio
               const rd = zById('b1u1l6');
@@ -80,22 +89,27 @@ def main():
               const skipHidden = !skipBtn || skipBtn.hidden;
               zsClose();
               window.speak = origSpeak;
+              ST.settings.accent = origStAccent;
               return {
-                results: [r1, r2, r3, r4, r5],
+                results: [r1, r2, r3, r4, r5in, r5],
                 calls,
-                expectedTexts: [l.s, l.ch[0][0], l.layers.l2[0].t, l.s, rd.passage],
+                expectedTexts: [l.s, l.ch[0][0], l.layers.l2[0].t, l.s, l.s, rd.passage],
+                stAfterAU,
+                stAfterIN,
                 skipWant,
                 skipHidden
               };
             }""")
-            assert res["results"] == ["ok", "ok", "ok", "ok", "ok"], f"Unexpected results: {res['results']}"
-            assert len(res["calls"]) == 5, f"Expected 5 speak calls, got {res['calls']}"
+            assert res["results"] == ["ok", "ok", "ok", "ok", "ok", "ok"], f"Unexpected results: {res['results']}"
+            assert len(res["calls"]) == 6, f"Expected 6 speak calls, got {res['calls']}"
             for i, (call, exp) in enumerate(zip(res["calls"], res["expectedTexts"])):
                 assert call["text"] == exp, f"Call {i} text mismatch: {call['text']!r} != {exp!r}"
-            assert res["calls"][0]["accent"] == "US", f"Expected US accent: {res['calls'][0]}"
-            assert res["calls"][3]["accent"] == "UK", f"Expected UK accent: {res['calls'][3]}"
+            assert res["calls"][0]["lang"] == "en-US", f"Expected en-US lang: {res['calls'][0]}"
+            assert res["calls"][3]["lang"] == "en-GB", f"Expected en-GB lang: {res['calls'][3]}"
+            assert res["calls"][4]["lang"] == "en-US", f"Expected en-US lang for IN test: {res['calls'][4]}"
+            assert res["stAfterAU"] == "AU" and res["stAfterIN"] == "IN", f"ST.settings.accent was mutated: AU->{res['stAfterAU']}, IN->{res['stAfterIN']}"
             assert not res["skipWant"] and res["skipHidden"], f"Skip button triggered unexpectedly: {res}"
-            print("  a1u1l1 (us s/c[0]/x[0], uk s) & b1u1l6 (us s) null fallback: OK")
+            print("  a1u1l1 (us s/c[0]/x[0], uk s) & b1u1l6 (us s) null fallback + AU/IN accent preservation: OK")
 
             if check_real_a2u5l3:
                 res2 = page.evaluate("""async () => {
