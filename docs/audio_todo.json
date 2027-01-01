@@ -1,1 +1,192 @@
-[]
+[
+  {
+    "lesson": "b2u7l6",
+    "key": "s",
+    "text": "Last month I wrote a short study about how people read in the morning. On Tuesday I gave it to my teacher and she gave me a lot of feedback. She said the study shows a clear link between sleep and work, but she pointed out one limitation: the sample was very small. That's a fair criticism, and I agree, I said. She said, can you explain what you mean by small? So I said the study had twenty people. I said I'd revise it before Friday. I went home, read the whole text again and changed it. On Monday I sent the new version and she said it was much better.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: fixed reported speech in passage"
+  },
+  {
+    "lesson": "b2u11l6",
+    "key": "s",
+    "text": "On Monday morning my phone wasn't working properly. I couldn't send anything and I was late for work. I called the shop and a man said he'd sort it out this afternoon. I went to the shop after work and he had a look at it. It turns out the card in the phone was blocked, and he changed it for a new one. I said thank you and I said it was very fast. He said don't worry, it's not a big deal, and it's working now. I went home and sent all my work before nine.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: fixed reported speech in passage"
+  },
+  {
+    "lesson": "b2u8l6",
+    "key": "s",
+    "text": "My friend wants to buy a small car for his work in the city. He says it's cheap and it's fast. I say there are two sides to this argument. It's not as simple as it sounds, because a car costs money every month. On the one hand it's fast at night; on the other hand it's slow in the morning. He says, that depends on how you look at it. Then I say, let's look at it from a different angle: how much time do you lose every day on the bus? He thinks for a minute and says maybe the car is not the best idea. We go home on the bus together and we talk about it again.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: clarified contrast in passage"
+  },
+  {
+    "lesson": "b2u2l6",
+    "key": "s",
+    "text": "Last month my friend said he would buy a car for the way to work. The bus took an hour and he was tired of it. I told him the way I see it, he did not need a car. There was a short way on foot: twenty minutes behind the big bank. He did not think so. Just imagine how much time you'd save, I said. He went that way on Sunday and I heard from him from his office before nine. Trust me, it'll be easier than it looks, I told him. He smiled and said I was right. Now he walks every day, and he felt the difference within a week or two.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: fixed natural phrasing and tense in passage"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "s",
+    "text": "I'd like to exchange this shirt because it's too small.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "c[0]",
+    "text": "I'd like to exchange",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "x[0]",
+    "text": "I'd like to exchange this jacket because it's too big.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "x[1]",
+    "text": "I'd like to exchange this shirt because it's damaged.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "x[2]",
+    "text": "I'd like to exchange this shirt.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "x[4]",
+    "text": "I'd like to exchange this shirt.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "x[5]",
+    "text": "Can I exchange this?",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "x[8]",
+    "text": "I'd like to exchange this shirt because it's too small.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "x[9]",
+    "text": "I'd like to exchange this jacket because it's too big.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a2u5l3",
+    "key": "x[10]",
+    "text": "I'd like to exchange this jacket because it's too big.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: change -> exchange"
+  },
+  {
+    "lesson": "a1u2l1",
+    "key": "x[3]",
+    "text": "I'm thirty years old.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: I'm one year old -> I'm thirty years old"
+  },
+  {
+    "lesson": "a1u7l5",
+    "key": "x[2]",
+    "text": "Sorry, I'm a bit late.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: Sorry, I'm early -> Sorry, I'm a bit late"
+  },
+  {
+    "lesson": "a1u7l5",
+    "key": "x[10]",
+    "text": "Sorry, I'm a bit late.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: Sorry, I'm early -> Sorry, I'm a bit late"
+  },
+  {
+    "lesson": "b1u12l4",
+    "key": "x[2]",
+    "text": "She seemed quite worried about the news.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: tired about -> worried about"
+  },
+  {
+    "lesson": "b1u3l3",
+    "key": "x[1]",
+    "text": "By the time we arrived, the food was all gone.",
+    "accents": [
+      "us",
+      "uk"
+    ],
+    "reason": "Stage 4: the food had gone -> the food was all gone"
+  }
+]
